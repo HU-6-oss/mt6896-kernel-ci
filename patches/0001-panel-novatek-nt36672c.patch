@@ -1,22 +1,22 @@
-drm/panel: novatek-nt36672e: add iQOO Z8 nt36672c variant with real init sequence
+drm/panel: novatek-nt36672e: add iQOO Z8 nt36672c variant
 
-Adds a second panel descriptor for the Novatek NT36672C panel found on the
-iQOO Z8 (PD2314), 1080x2400 @ 120Hz in video mode.
+Adds a descriptor for the Novatek NT36672C panel on the iQOO Z8 (PD2314),
+matching the exact compatible string used in the vendor device tree
+("PD2314,hx,nt36672c,vdo,120hz").
 
-The 388-command init sequence was extracted verbatim from the vendor module
-panel_hx_nt36672c_vdo_pd2314.ko (symbol init_setting_fhd_120hz, 78,189 bytes,
-201-byte stride, first byte = payload length, payload[0] = DCS command).
-Suspend and 60/90Hz switch sequences are included as well.
+The 388-command init sequence is extracted verbatim from the vendor module
+panel_hx_nt36672c_vdo_pd2314.ko. Regulators and reset GPIO are made optional
+because the MTK device tree names regulators by string, not by phandle.
 
 ---
 --- a/drivers/gpu/drm/panel/panel-novatek-nt36672e.c
 +++ b/drivers/gpu/drm/panel/panel-novatek-nt36672e.c
-@@ -357,6 +357,420 @@
+@@ -357,10 +357,428 @@
  	mipi_dsi_dcs_write_seq_multi(ctx, 0x55, 0x01);
  }
  
 +
-+/* ==== 以下由 Z8 实机模块提取（panel_hx_nt36672c_vdo_pd2314.ko）==== */
++/* ==== 以下由 Z8 实机模块提取 ==== */
 +static void nt36672c_z8_init(struct mipi_dsi_multi_context *ctx)
 +{
 +	mipi_dsi_dcs_write_seq_multi(ctx, 0xff, 0x10);
@@ -432,17 +432,29 @@ Suspend and 60/90Hz switch sequences are included as well.
  static int nt36672e_power_on(struct nt36672e_panel *ctx)
  {
  	struct mipi_dsi_device *dsi = ctx->dsi;
-@@ -491,6 +905,39 @@
+ 	int ret;
++
++	/* 让 bootloader 已经点亮的屏保持不动：没有 reset gpio 就直接返回 */
++	if (!ctx->reset_gpio)
++		return 0;
+ 
+ 	ret = regulator_bulk_enable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
+ 	if (ret < 0) {
+@@ -386,6 +804,9 @@
+ {
+ 	struct mipi_dsi_device *dsi = ctx->dsi;
+ 	int ret = 0;
++
++	if (!ctx->reset_gpio)
++		return 0;
+ 
+ 	gpiod_set_value(ctx->reset_gpio, 0);
+ 
+@@ -491,6 +912,33 @@
  	.init_sequence = nt36672e_1080x2408_60hz_init,
  };
  
 +
-+/*
-+ * iQOO Z8 (PD2314) panel: Novatek NT36672C, 1080x2400 @ 120Hz, video mode.
-+ * Timing values are a first approximation (the vendor display_mode table is
-+ * still to be decoded); the init sequence below is extracted verbatim from
-+ * the vendor module, so the panel should come up.
-+ */
 +static const struct drm_display_mode nt36672c_z8_1080x2400_120hz = {
 +	.name = "1080x2400@120",
 +	.clock = 262000,
@@ -472,13 +484,32 @@ Suspend and 60/90Hz switch sequences are included as well.
  static int nt36672e_panel_get_modes(struct drm_panel *panel, struct drm_connector *connector)
  {
  	struct nt36672e_panel *ctx = to_nt36672e_panel(panel);
-@@ -588,6 +1035,10 @@
+@@ -541,10 +989,13 @@
+ 
+ 	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(ctx->supplies),
+ 			ctx->supplies);
+-	if (ret < 0)
+-		return ret;
+-
+-	ctx->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_LOW);
++	if (ret < 0) {
++		dev_warn(dev, "no standard regulators (%d), continue
++", ret);
++		ctx->supplies[0].consumer = NULL;
++	}
++
++	ctx->reset_gpio = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_LOW);
+ 	if (IS_ERR(ctx->reset_gpio))
+ 		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio), "Failed to get reset-gpios\n");
+ 
+@@ -588,6 +1039,11 @@
  	{
  		.compatible = "novatek,nt36672e",
  		.data = &nt36672e_panel_desc,
 +	},
 +	{
-+		.compatible = "novatek,nt36672c",
++		/* iQOO Z8 的 DT 里就是这个字符串 */
++		.compatible = "PD2314,hx,nt36672c,vdo,120hz",
 +		.data = &nt36672c_z8_panel_desc,
  	},
  	{ }
