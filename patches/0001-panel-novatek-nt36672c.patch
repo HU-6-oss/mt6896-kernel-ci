@@ -493,8 +493,7 @@ because the MTK device tree names regulators by string, not by phandle.
 -
 -	ctx->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_LOW);
 +	if (ret < 0) {
-+		dev_warn(dev, "no standard regulators (%d), continue
-+", ret);
++		dev_warn(dev, "no standard regulators (%d), continue", ret);
 +		ctx->supplies[0].consumer = NULL;
 +	}
 +
