@@ -1,0 +1,43 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] soc: mediatek: scpsys: do not defer on a missing subsys clock
+
+init_subsys_clks() returns the error of the first subsys clock it cannot
+get, so one missing provider takes the whole power-controller down:
+
+    mtk-scpsys-mt6895 1c001000.power-controller: Subsys clk get fail -517
+    mtk-scpsys-mt6895 1c001000.power-controller: mm_infra: subsys clk unavailable
+
+Every consumer of <&scpsys N> then waits forever, which is what keeps
+ufshci (power-domains = <&scpsys 2>) from ever probing.
+
+In this tree mm_infra's provider genuinely does not exist
+(clk-mt6895-mminfra.o is not built), so skip that clock with a notice and
+keep the domains whose clocks did resolve.
+
+---
+ drivers/soc/mediatek/mtk-scpsys.c | 12 +++++++-----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/soc/mediatek/mtk-scpsys.c b/drivers/soc/mediatek/mtk-scpsys.c
+--- a/drivers/soc/mediatek/mtk-scpsys.c
++++ b/drivers/soc/mediatek/mtk-scpsys.c
+@@ -1256,9 +1256,15 @@
+ 
+ 			if (IS_ERR(clk[sub_clk_cnt])) {
+ 				dev_notice(&pdev->dev,
+-					"Subsys clk get fail %ld\n",
++					"Subsys clk get fail %ld (skipped)",
+ 					PTR_ERR(clk[sub_clk_cnt]));
+-				return PTR_ERR(clk[sub_clk_cnt]);
++				/*
++				 * z8 bring-up: mm_infra's clock provider does not exist in this tree
++				 * (clk-mt6895-mminfra.o is not built). Returning here defers the whole
++				 * power-controller, which keeps every consumer (ufshci, disp, ...)
++				 * waiting forever. Keep the domains that do have their clocks.
++				 */
++				continue;
+ 			}
+ 			sub_clk_cnt++;
+ 		}
+-- 
+2.43.0
