@@ -20,7 +20,7 @@ Keep the detection, drop the WARN/backtrace.
 diff --git a/mm/early_ioremap.c b/mm/early_ioremap.c
 --- a/mm/early_ioremap.c
 +++ b/mm/early_ioremap.c
-@@ -99,11 +99,17 @@
+@@ -99,11 +99,16 @@
  		if (prev_map[i])
  			count++;
  
@@ -35,8 +35,7 @@ diff --git a/mm/early_ioremap.c b/mm/early_ioremap.c
 +	 * Keep the detection, drop the WARN/backtrace.
 +	 */
 +	if (count > 0) {
-+		pr_debug("early ioremap leak of %d areas (suppressed)
-+", count);
++		pr_debug("early ioremap leak of %d areas (suppressed)", count);
  		return 1;
 +	}
  	return 0;
