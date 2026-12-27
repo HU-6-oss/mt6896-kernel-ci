@@ -79,6 +79,9 @@ jobs:
           echo "COMMON=$COMMON" >> "$GITHUB_ENV"
           make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
           ./src/scripts/config --file out.config -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d LOCALVERSION_AUTO || true
+          # vendor 的 clk-pll.h 会遮蔽上游 API，必须关掉非 6895 的 MTK clk 驱动
+          grep -oE "^CONFIG_COMMON_CLK_MT[0-9A-Z_]+=y" out.config             | sed 's/^CONFIG_//; s/=y//' | grep -v 6895             | while read -r sym; do ./src/scripts/config --file out.config -d "$sym"; done
+          echo "剩余 MTK clk: $(grep -cE '^CONFIG_COMMON_CLK_MT[0-9]+=y' out.config)"
           make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
           echo "=== 关键配置检查 ==="
           for s in CONFIG_LOCALVERSION CONFIG_BATTERY_BQ27XXX CONFIG_DRM_PANEL_NOVATEK_NT36672E CONFIG_SERIAL_8250; do
@@ -88,7 +91,6 @@ jobs:
           grep -E "^CONFIG_(MALI|MTK_CAMERA|VIVO_CHARGER)" out.config || echo "OK: 无厂商私有配置"
 
       - name: 编译 Image.gz
-        continue-on-error: true
         run: |
           set -e
           make -C src O="$PWD/out" -j"$(nproc)" $COMMON \
