@@ -175,6 +175,8 @@ fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，�
 
 | 打通 UFS 之后，init 挂 super 还需要什么？ | 从 `d90901fb` 的 `out.config` 逐项核对 | 全部已内建：`SCSI=y` `SCSI_UFSHCD=y` `SCSI_UFS_MEDIATEK=y`；`BLK_DEV_DM=y` `DM_VERITY=y` `DM_SNAPSHOT=y`（dm-linear 无条件编进 dm-mod）；`F2FS_FS=y` `EXT4_FS=y`；`EFI_PARTITION=y`（GPT）；`BLK_DEV_INITRD=y` `BLK_DEV_RAM=y`；`ANDROID_BINDERFS=y`。**结论：卡点只在设备侧（scpsys→genpd→UFS probe→link start），不是配置缺件** |
 
+| 这棵树 `fw_devlink` 到底开没开？ | `drivers/base/core.c` 里找默认值 | `static u32 fw_devlink_flags = FW_DEVLINK_FLAGS_RPM;`（第 1727 行），而 `FW_DEVLINK_FLAGS_RPM = FW_DEVLINK_FLAGS_ON | ...` ⇒ **默认 ON**。所以"供应商没驱动 → 消费者不被 probe"在这棵树上成立；这也解释了 #18 里连 `Subsys clk get fail` 这条 `dev_notice` 都没有 —— 不是日志级别压掉了（同级的 `SCSI subsystem initialized` 在日志里），而是 scpsys 根本没进 probe |
+
 **判据工具**：`tools/xagr_verdict.py <dump>` 直接按三级判据给 PASS/FAIL，并带反证位
 （`drv=NONE`、`Failed to mount required partitions early` 等），避免"没有日志"被误读成"失败"或"没跑到"。
 
