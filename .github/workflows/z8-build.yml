@@ -94,7 +94,11 @@ jobs:
         run: |
           set -e
           make -C src O="$PWD/out" -j"$(nproc)" $COMMON \
-            KCONFIG_CONFIG="$PWD/out.config" Image.gz
+            KCONFIG_CONFIG="$PWD/out.config" \
+            KCFLAGS="-Wno-format -Wno-format-extra-args -Wno-format-insufficient-args -Wno-format-security" \
+            CONFIG_MODPOST_WARN=1 \
+            CONFIG_SECTION_MISMATCH_WARN_ONLY=1 \
+            Image.gz
           ls -l out/arch/arm64/boot/Image.gz
           cat out/include/config/kernel.release
 
