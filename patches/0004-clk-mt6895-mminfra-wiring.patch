@@ -1,5 +1,5 @@
 From: z8-bringup <ci@local>
-Subject: [PATCH] clk: mediatek: wire up the MT6895 mminfra_config clock driver
+Subject: [PATCH] clk: mediatek: wire up and repair the MT6895 mminfra_config driver
 
 clk-mt6895-mminfra.c binds "mediatek,mt6895-mminfra_config", but the tree
 has neither a Kconfig entry nor a Makefile line for it, so the provider is
@@ -12,12 +12,16 @@ With the provider missing, mtk-scpsys defers as a whole and every consumer
 of <&scpsys N> waits forever - ufshci (power-domains = <&scpsys 2>) never
 even reaches its probe.
 
-Add the Kconfig symbol and the Makefile line so the driver can be built in
-via CONFIG_COMMON_CLK_MT6895_MMINFRA=y.
+The file also still references mtk_clk_simple_remove(), which this tree's
+clk core does not provide (it only has mtk_clk_simple_probe), so wiring it
+up alone would not build. Drop the .remove callback: a built-in platform
+driver is never unbound.
+
 ---
- drivers/clk/mediatek/Kconfig  | 11 +++++++++++
- drivers/clk/mediatek/Makefile |  1 +
- 2 files changed, 12 insertions(+)
+ drivers/clk/mediatek/Kconfig              | 11 +++++++++++
+ drivers/clk/mediatek/Makefile             |  1 +
+ drivers/clk/mediatek/clk-mt6895-mminfra.c |  6 ++++--
+ 3 files changed, 16 insertions(+), 2 deletions(-)
 
 --- a/drivers/clk/mediatek/Kconfig
 +++ b/drivers/clk/mediatek/Kconfig
@@ -49,5 +53,20 @@ via CONFIG_COMMON_CLK_MT6895_MMINFRA=y.
  obj-$(CONFIG_COMMON_CLK_MT6895_PERI) += clk-mt6895-peri.o
  obj-$(CONFIG_COMMON_CLK_MT6895_BUS) += clk-mt6895-bus.o
  obj-$(CONFIG_COMMON_CLK_MT6895_MDPSYS) += clk-mt6895-mdpsys.o
+--- a/drivers/clk/mediatek/clk-mt6895-mminfra.c
++++ b/drivers/clk/mediatek/clk-mt6895-mminfra.c
+@@ -76,7 +76,11 @@
+ 
+ static struct platform_driver clk_mt6895_mminfra_drv = {
+ 	.probe = mtk_mminfra_probe,
+-	.remove = mtk_clk_simple_remove,
++	/*
++	 * z8: this tree's clk core has mtk_clk_simple_probe but no
++	 * mtk_clk_simple_remove (the file was written against another
++	 * revision). Built-in drivers are never unbound, so drop .remove.
++	 */
+ 	.driver = {
+ 		.name = "clk-mt6895-mminfra",
+ 		.of_match_table = of_match_clk_mt6895_mminfra,
 -- 
 2.43.0
