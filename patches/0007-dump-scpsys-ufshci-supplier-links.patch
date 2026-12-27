@@ -1,0 +1,97 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] soc: mediatek: dump the supplier links that hold scpsys/ufshci back
+
+The kernel can refuse to call a driver's probe() and say nothing at all.
+Two different mechanisms do this:
+
+  1. platform_probe() bails out before drv->probe() on of_clk_set_defaults()
+     or dev_pm_domain_attach() failure (see 0006 for those traces);
+  2. the driver core keeps a device back while a supplier it is linked to has
+     no driver yet -- the device is simply never offered to the bus again.
+
+Mechanism 2 is what the tree's own late_initcall diagnostic hints at:
+
+    XAGA-SCPSYS-DBG: node=... drv=NONE links_status=1
+
+drv=NONE with the device present, and ufshci printing nothing whatsoever,
+matches "held back by an unmet supplier" -- but that diagnostic does not say
+which supplier.
+
+Extend it: at late_initcall_sync (after every probe had its chance) walk
+dev.links.suppliers for both the scpsys and the UFS controller and print each
+supplier's node, its driver and the device-link state.  Read-only: nothing is
+changed, no reference is leaked.
+---
+ drivers/soc/mediatek/mtk-scpsys-mt6895.c | 47 +++++++++++++++++++++++++++++++-
+ 1 file changed, 46 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/mediatek/mtk-scpsys-mt6895.c b/drivers/soc/mediatek/mtk-scpsys-mt6895.c
+index ba2653d..992d335 100644
+--- a/drivers/soc/mediatek/mtk-scpsys-mt6895.c
++++ b/drivers/soc/mediatek/mtk-scpsys-mt6895.c
+@@ -695,10 +695,46 @@ static int __init mt6895_scpsys_init(void)
+ 	return ret;
+ }
+ 
++/*
++ * z8 bring-up: a device that never enters its probe() leaves no trace at all
++ * in the log.  platform_probe() can turn it away before drv->probe() runs
++ * (of_clk_set_defaults / dev_pm_domain_attach) and the driver core can also
++ * hold a device back while a supplier it links to is missing.  Both cases are
++ * silent, which is why ufshci printed not one line.  Dump the supplier links
++ * at the end of boot so the missing one is named explicitly.
++ */
++static void xaga_dump_links(const char *tag, struct device_node *np)
++{
++	struct platform_device *pdev;
++	struct device_link *dl;
++	int n = 0;
++
++	if (!np)
++		return;
++	pdev = of_find_device_by_node(np);
++	if (!pdev)
++		return;
++
++	pr_info("XAGA-LINK %s: dev=%s drv=%s links_status=%d\n", tag,
++		dev_name(&pdev->dev),
++		pdev->dev.driver ? pdev->dev.driver->name : "NONE",
++		(int)pdev->dev.links.status);
++
++	list_for_each_entry(dl, &pdev->dev.links.suppliers, s_node) {
++		pr_info("XAGA-LINK %s:   <- supplier %pOF drv=%s dl_status=%d\n",
++			tag, dl->supplier->of_node,
++			dl->supplier->driver ? dl->supplier->driver->name : "NONE",
++			(int)dl->status);
++		n++;
++	}
++	pr_info("XAGA-LINK %s: supplier_count=%d\n", tag, n);
++	put_device(&pdev->dev);
++}
++
+ static int __init mt6895_scpsys_dbg_init(void)
+ {
+ 	struct platform_device *pdev;
+-	struct device_node *np;
++	struct device_node *np, *ufs_np;
+ 
+ 	np = of_find_compatible_node(NULL, NULL, "mediatek,mt6895-scpsys");
+ 	pdev = np ? of_find_device_by_node(np) : NULL;
+@@ -706,6 +742,15 @@ static int __init mt6895_scpsys_dbg_init(void)
+ 		np, pdev, (pdev && pdev->dev.driver) ?
+ 		pdev->dev.driver->name : "NONE",
+ 		pdev ? pdev->dev.links.status : -1);
++	if (pdev)
++		put_device(&pdev->dev);
++	xaga_dump_links("scpsys", np);
++
++	ufs_np = of_find_compatible_node(NULL, NULL, "mediatek,mt8183-ufshci");
++	xaga_dump_links("ufshci", ufs_np);
++
++	if (ufs_np)
++		of_node_put(ufs_np);
+ 	if (np)
+ 		of_node_put(np);
+ 	return 0;
+-- 
+2.43.0
