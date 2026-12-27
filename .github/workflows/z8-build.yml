@@ -58,7 +58,8 @@ jobs:
         run: |
           set -e
           cd src
-          ./scripts/kconfig/merge_config.sh -m -r arch/arm64/configs/gki_defconfig ../configs/z8_minimal.config
+          # 必须带上 MTK vendor 配置，否则 DRM_MEDIATEK / MTK 显示栈根本不会被编进去
+          ./scripts/kconfig/merge_config.sh -m -r             arch/arm64/configs/gki_defconfig             arch/arm64/configs/vendor/xiaomi_mt6895.config             arch/arm64/configs/vendor/xaga.config             ../configs/z8_minimal.config
           cp .config "$GITHUB_WORKSPACE/out.config"
           # 必须清掉源码树里的 .config，否则 O= 构建会报 "source tree is not clean"
           rm -f .config
