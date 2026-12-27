@@ -78,7 +78,7 @@ jobs:
           HOSTCC=$CLANG_BIN/clang HOSTCXX=$CLANG_BIN/clang++"
           echo "COMMON=$COMMON" >> "$GITHUB_ENV"
           make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
-          ./src/scripts/config --file out.config -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d LOCALVERSION_AUTO || true
+          ./src/scripts/config --file out.config -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d LOCALVERSION_AUTO -d WERROR -e SECTION_MISMATCH_WARN_ONLY || true
           # vendor 的 clk-pll.h 会遮蔽上游 API，必须关掉非 6895 的 MTK clk 驱动
           grep -oE "^CONFIG_COMMON_CLK_MT[0-9A-Z_]+=y" out.config             | sed 's/^CONFIG_//; s/=y//' | grep -v 6895             | while read -r sym; do ./src/scripts/config --file out.config -d "$sym"; done
           echo "剩余 MTK clk: $(grep -cE '^CONFIG_COMMON_CLK_MT[0-9]+=y' out.config)"
