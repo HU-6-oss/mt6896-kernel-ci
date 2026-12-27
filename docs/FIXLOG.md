@@ -260,3 +260,15 @@ CONFIG_MTK_SCPSYS=y
 `=m` 的驱动不会进 vmlinux，也就没有驱动去绑那 12 个 provider 节点。
 
 注：`System.map`（7 MB）在当前网络下直连下载会超时，不作为常规预检项。
+
+### 7.4 上机时序实测（2026-12-27）
+
+| 转换 | 实测耗时 | 脚本里给的余量 | 结论 |
+|---|---|---|---|
+| `adb reboot bootloader` → `fastboot devices` 能看到设备 | **18 s** | 20 s | 余量只有 2 s，太薄；建议 ≥30 s |
+| `fastboot boot <img>` 发出 → `Booting OKAY` | 2~3 s（含 16 MB 传输） | 45 s timeout | 富余 |
+| `fastboot boot` 后 → `adb devices` 上线 | 12 s（原厂系统） | 60 s 循环 | 富余 |
+
+**教训**：`adb reboot bootloader` 后的等待不能照抄"20 秒应该够了"，要实测。
+若那一步拿到空的 `fastboot devices`，`expdb_pull.py` 会因为 `Z8_SN` 为空而静默回落到
+AEE 序列号 `0123456789ABCDEF`，pull 失败但不报错 —— 这时用 `.work/repull.sh <tag>` 补救。
