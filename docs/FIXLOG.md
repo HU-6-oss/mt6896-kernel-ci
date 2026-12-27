@@ -173,6 +173,8 @@ fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，�
 | 改 `=y` 会不会撞上 0004 那次的不存在符号？ | 逐个 grep `mtk_clk_simple_remove` | 只有 `clk-mt6895-mminfra.c` 引用（0004 已处理），cam/mmsys/img/mdpsys/vcodec **均为 0**，不会链接失败 |
 | 我们追加的 `=y` 会不会被覆盖或降级？ | 读 CI 的 `merge_config.sh` 调用顺序与各符号的 Kconfig 依赖 | `z8_minimal.config` 排在**最后**，同名取最后值；5 个符号都只 `depends on COMMON_CLK_MT6895`（已是 `=y`），不会被降级 |
 
+| 打通 UFS 之后，init 挂 super 还需要什么？ | 从 `d90901fb` 的 `out.config` 逐项核对 | 全部已内建：`SCSI=y` `SCSI_UFSHCD=y` `SCSI_UFS_MEDIATEK=y`；`BLK_DEV_DM=y` `DM_VERITY=y` `DM_SNAPSHOT=y`（dm-linear 无条件编进 dm-mod）；`F2FS_FS=y` `EXT4_FS=y`；`EFI_PARTITION=y`（GPT）；`BLK_DEV_INITRD=y` `BLK_DEV_RAM=y`；`ANDROID_BINDERFS=y`。**结论：卡点只在设备侧（scpsys→genpd→UFS probe→link start），不是配置缺件** |
+
 **判据工具**：`tools/xagr_verdict.py <dump>` 直接按三级判据给 PASS/FAIL，并带反证位
 （`drv=NONE`、`Failed to mount required partitions early` 等），避免"没有日志"被误读成"失败"或"没跑到"。
 
