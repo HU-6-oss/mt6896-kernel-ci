@@ -15,12 +15,12 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/z8-fast.yml"
       - "configs/**"
       - "patches/**"
+      # 故意不把本文件列进来：否则改一次工作流就白跑一次全量构建
 
 permissions:
-  contents: read
+  contents: write   # 需要发 Release 资产（产物下载走 CDN）
 
 jobs:
   build:
@@ -165,6 +165,37 @@ jobs:
           ls -lh boot.img out/arch/arm64/boot/Image.gz
           python3 tools/repack_boot.py boot.img out/arch/arm64/boot/Image.gz boot_z8.img
           ls -lh boot_z8.img
+
+      # 产物发布成 Release 资产：本机下载走 CDN，支持断点续传，
+      # 比 gh run download（API 换临时 URL + zip 整包，不能续传）稳得多。
+      - name: 发布到 Release（便于本机可靠下载）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG=z8-boot
+          rm -rf rel && mkdir -p rel
+          cp boot_z8.img                        rel/boot_z8.img
+          cp out/arch/arm64/boot/Image.gz       rel/Image.gz
+          cp out/System.map                     rel/System.map
+          cp out.config                         rel/out.config
+          cp out/include/config/kernel.release  rel/kernel.release
+          cd rel
+          sha256sum boot_z8.img Image.gz System.map out.config kernel.release > SHA256SUMS.txt
+          {
+            echo "run=$GITHUB_RUN_ID"
+            echo "commit=$GITHUB_SHA"
+            echo "tree=${TREE_SHA:-unknown}"
+            echo "kernel=$(cat kernel.release)"
+            echo "time=$(date -u +%FT%TZ)"
+          } > HEAD.txt
+          cat HEAD.txt SHA256SUMS.txt
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || echo NEED_CREATE > /tmp/need
+          if [ -f /tmp/need ]; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Z8 7.3 内核最新产物" --notes "每次 z8-fast 构建自动覆盖；HEAD.txt 说明来源运行，SHA256SUMS.txt 供本机校验。"
+          fi
+          gh release upload "$TAG" boot_z8.img Image.gz System.map out.config kernel.release SHA256SUMS.txt HEAD.txt --repo "$GITHUB_REPOSITORY" --clobber
+          echo "OK Release $TAG 已更新"
 
       # 先删同名旧缓存再存，避免一次 config 改动就多占 5 GB 触发 10 GB 上限
       - name: 保存增量缓存

@@ -1,0 +1,131 @@
+name: z8-sync-tree
+
+# 把 xaga 7.3 源码树打成 tar.zst 存成 Release 资产，供 z8-fast / z8-build 拉取。
+#
+# 为什么这么做：
+#   - git clone --depth 1 一次成功约 98 s，但**没有任何重试**，网络抖一下整个
+#     构建 job 就废掉，后面的 20 分钟编译根本进不去。
+#   - Release 资产走 GitHub 的 CDN，支持 Range 分块与重试，还可以带 sha256
+#     校验和，比 git 协议稳得多。
+#   - 拉取从 ~98 s 降到 ~15–25 s。
+#
+# 全自动校验逻辑：
+#   1. 用一次 API 调用问上游 HEAD（不 clone，1 秒）
+#   2. 和 Release 里 HEAD 资产的 SHA 对比
+#   3. 一致 → 什么都不做（上游没更新）
+#      不一致 → 重新打包上传，并更新 SHA 记录
+#   这样"镜像是否与上游一致"是每次运行都自动验证的，不靠人工记忆。
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "上游没变也强制重打"
+        type: boolean
+        default: false
+  schedule:
+    # 每天 03:17 UTC 自动对一次上游
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM: xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3
+  BRANCH: android18-7.3
+  TAG: xaga-tree
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: 问上游 HEAD（不 clone）
+        id: up
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          SHA=$(gh api "repos/$UPSTREAM/commits/$BRANCH" --jq .sha)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "上游 $BRANCH HEAD = $SHA"
+
+      - name: 读镜像里记录的 SHA
+        id: mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TMP=$(mktemp -d)
+            if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+                 --pattern "HEAD.txt" --dir "$TMP" 2>/dev/null; then
+              cat "$TMP/HEAD.txt"
+              echo "sha=$(grep -m1 '^sha=' "$TMP/HEAD.txt" | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+            else
+              echo "Release 存在但没有 HEAD.txt"
+            fi
+          else
+            echo "Release $TAG 不存在，首次同步"
+          fi
+
+      - name: 判断要不要重打
+        id: decide
+        run: |
+          UP="${{ steps.up.outputs.sha }}"
+          MI="${{ steps.mirror.outputs.sha }}"
+          FORCE="${{ inputs.force }}"
+          echo "上游=$UP"
+          echo "镜像=$MI"
+          if [ "$UP" = "$MI" ] && [ "$FORCE" != "true" ]; then
+            echo "need=false" >> "$GITHUB_OUTPUT"
+            echo "✅ 镜像与上游一致，跳过"
+          else
+            echo "need=true" >> "$GITHUB_OUTPUT"
+            echo "⬇️ 需要重新打包"
+          fi
+
+      - name: 拉树并打包 tar.zst
+        if: steps.decide.outputs.need == 'true'
+        run: |
+          set -e
+          git clone -q --depth 1 -b "$BRANCH" "https://github.com/$UPSTREAM" src
+          GOT=$(git -C src rev-parse HEAD)
+          echo "clone 到的 SHA = $GOT"
+          # 上游在"问 HEAD"与"clone"之间又前进了 —— 以 clone 到的为准
+          echo "GOT=$GOT" >> "$GITHUB_ENV"
+          du -sh src
+          # 拿掉 .git：构建用不到，能省 1/3 体积；工作区本身是干净的
+          rm -rf src/.git
+          NAME="xaga-7.3-${GOT:0:12}.tar.zst"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          tar -I 'zstd -19 -T0' -cf "$NAME" -C src .
+          ls -lh "$NAME"
+          sha256sum "$NAME" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          printf 'sha=%s\nbranch=%s\nupstream=%s\nasset=%s\ntime=%s\n' \
+            "$GOT" "$BRANCH" "$UPSTREAM" "$NAME" "$(date -u +%FT%TZ)" > HEAD.txt
+          cat HEAD.txt
+
+      - name: 发布到 Release
+        if: steps.decide.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "xaga 7.3 源码树镜像" \
+              --notes "由 z8-sync-tree 自动维护。每次同步会替换资产，HEAD.txt 里记录对应上游 commit。"
+          # 先删旧资产，避免多个 tar.zst 并存把 release 撑大
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' | while read -r a; do
+              case "$a" in
+                "$NAME"|HEAD.txt|SHA256SUMS.txt) ;;
+                *) gh release delete-asset "$TAG" "$a" --repo "$GITHUB_REPOSITORY" -y || true ;;
+              esac
+            done
+          gh release upload "$TAG" "$NAME" SHA256SUMS.txt HEAD.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          echo "✅ 已上传 $NAME"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY"
