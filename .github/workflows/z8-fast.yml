@@ -98,6 +98,28 @@ jobs:
           echo "matched   = ${{ steps.cache.outputs.cache-matched-key }}"
           [ -d out ] && du -sh out || echo "out/ 不存在（首次构建）"
 
+      # out/ 的 key 必须精确匹配（见上面的说明），所以只要动过 patches/ 或 configs/
+      # 就一定会 miss、退回全量重编。ccache 是按"预处理后的内容哈希"命中的，与 mtime
+      # 无关，因此它能在这种情况下把绝大多数编译单元变成缓存命中。
+      # restore-keys 只放宽到同一棵树——跨树复用没有意义，也容易撞上编译器差异。
+      - name: 恢复 ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: z8cc-${{ steps.tree.outputs.sha }}-${{ github.run_id }}
+          restore-keys: |
+            z8cc-${{ steps.tree.outputs.sha }}-
+
+      - name: ccache 是否可用
+        run: |
+          if command -v ccache >/dev/null 2>&1; then
+            ccache --version | head -1
+            echo "CCACHE_OK=1" >> "$GITHUB_ENV"
+          else
+            echo "ccache 不可用，退回普通编译（不影响正确性，只是慢）"
+            echo "CCACHE_OK=0" >> "$GITHUB_ENV"
+          fi
+
       - name: 依次应用本地补丁（任一失败即终止）
         run: |
           set -e
@@ -132,11 +154,19 @@ jobs:
         run: |
           set -e
           export CLANG_BIN=/usr/lib/llvm-18/bin
-          COMMON="ARCH=arm64 CC=$CLANG_BIN/clang LD=$CLANG_BIN/ld.lld AR=$CLANG_BIN/llvm-ar \
+          CCACHE=""
+          if [ "${CCACHE_OK:-0}" = "1" ]; then
+            export CCACHE_DIR="$HOME/.ccache" CCACHE_COMPILERCHECK=content \
+                   CCACHE_MAXSIZE=3G CCACHE_NOHASHDIR=1
+            ccache -z >/dev/null 2>&1 || true
+            CCACHE="ccache "
+            echo "使用 ccache: ${CCACHE}$CLANG_BIN/clang"
+          fi
+          COMMON="ARCH=arm64 CC=$CCACHE$CLANG_BIN/clang LD=$CLANG_BIN/ld.lld AR=$CLANG_BIN/llvm-ar \
           NM=$CLANG_BIN/llvm-nm OBJCOPY=$CLANG_BIN/llvm-objcopy OBJDUMP=$CLANG_BIN/llvm-objdump \
           STRIP=$CLANG_BIN/llvm-strip READELF=$CLANG_BIN/llvm-readelf \
           CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 \
-          HOSTCC=$CLANG_BIN/clang HOSTCXX=$CLANG_BIN/clang++"
+          HOSTCC=$CCACHE$CLANG_BIN/clang HOSTCXX=$CCACHE$CLANG_BIN/clang++"
           echo "COMMON=$COMMON" >> "$GITHUB_ENV"
           make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
           ./src/scripts/config --file out.config -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d LOCALVERSION_AUTO -d WERROR -e SECTION_MISMATCH_WARN_ONLY || true
@@ -223,6 +253,21 @@ jobs:
         with:
           path: out
           key: z8out-${{ steps.tree.outputs.sha }}-${{ hashFiles('configs/**', 'patches/**') }}
+
+      - name: ccache 统计并保存
+        if: always()
+        run: |
+          if [ "${CCACHE_OK:-0}" = "1" ]; then
+            ccache -s || true
+            du -sh "$HOME/.ccache" 2>/dev/null || true
+          fi
+
+      - name: 保存 ccache
+        if: always() && env.CCACHE_OK == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: z8cc-${{ steps.tree.outputs.sha }}-${{ github.run_id }}
 
       - name: 上传（仅内核，快速通道）
         uses: actions/upload-artifact@v4
