@@ -1,0 +1,76 @@
+name: z8-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: 取 xaga 7.3 树并定位符号
+        run: |
+          set -u
+          git clone -q --depth 1 -b android18-7.3 \
+            https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3 src
+          echo "TREE_SHA=$(git -C src rev-parse HEAD)" | tee -a "$GITHUB_ENV"
+          OUT=probe.txt
+          : > "$OUT"
+
+          echo "########## 1. 17 个未定义符号的定义位置 ##########" >> "$OUT"
+          for s in ao_secure_dbg_switch_by_atf get_peri_iommu_id mtk_emidbg_dump \
+                   mtk_iommu_debug_reset mtk_iommu_get_mau_config mtk_iommu_get_port_name \
+                   mtk_iommu_pm_trace mtk_iommu_sec_bk_init_by_atf mtk_iommu_sec_bk_irq_en_by_atf \
+                   mtk_iommu_secure_bk_backup_by_atf mtk_iommu_secure_bk_restore_by_atf \
+                   mtk_iommu_secure_bk_tf_dump mtk_iommu_tlb_sync_trace mtk_iova_map \
+                   mtk_iova_map_dump mtk_iova_unmap peri_tf_analyse report_custom_iommu_fault; do
+            echo "" >> "$OUT"
+            echo "----- $s" >> "$OUT"
+            grep -rn --include=*.c --include=*.h -E "[ *]$s[ ]*\(|EXPORT_SYMBOL.*\($s\)" src \
+              | grep -vE "^\S+:[0-9]+:\s*\*" | head -6 >> "$OUT"
+          done
+
+          echo "" >> "$OUT"
+          echo "########## 2. drivers/misc/mediatek/iommu ##########" >> "$OUT"
+          cat src/drivers/misc/mediatek/iommu/Makefile >> "$OUT"
+          echo "" >> "$OUT"
+          echo "-- iommu_debug.c 里的 EXPORT 与 #if 守卫 --" >> "$OUT"
+          grep -nE "^#if|EXPORT_SYMBOL" src/drivers/misc/mediatek/iommu/iommu_debug.c >> "$OUT" 2>/dev/null
+
+          echo "" >> "$OUT"
+          echo "########## 3. MTK EMI 目录与 Kconfig 符号 ##########" >> "$OUT"
+          ls src/drivers/misc/mediatek | grep -iE "emi|iommu" >> "$OUT"
+          grep -rn "config MTK_EMI" src/drivers/misc/mediatek/*/Kconfig src/drivers/misc/mediatek/Kconfig >> "$OUT" 2>/dev/null
+          echo "-- emi Makefile --" >> "$OUT"
+          cat src/drivers/misc/mediatek/emi/Makefile >> "$OUT" 2>/dev/null
+          echo "-- emi mt6895 子目录 --" >> "$OUT"
+          ls src/drivers/misc/mediatek/emi/mt6895 2>/dev/null >> "$OUT"
+          cat src/drivers/misc/mediatek/emi/mt6895/Makefile >> "$OUT" 2>/dev/null
+
+          echo "" >> "$OUT"
+          echo "########## 4. 谁引用这些符号（判断是否必须） ##########" >> "$OUT"
+          grep -rn --include=*.c "mtk_iova_map\b\|mtk_emidbg_dump\|peri_tf_analyse\|report_custom_iommu_fault" src/drivers | head -20 >> "$OUT"
+
+          echo "" >> "$OUT"
+          echo "########## 5. UFS 是否强依赖 IOMMU ##########" >> "$OUT"
+          grep -nE "iommu|IOMMU" src/drivers/ufs/host/ufs-mediatek.c 2>/dev/null | head -20 >> "$OUT"
+          echo "-- ufs-mediatek 里 dma/iommu 相关 Kconfig --" >> "$OUT"
+          grep -nE "MTK_IOMMU|iommu" src/drivers/ufs/host/Kconfig 2>/dev/null >> "$OUT"
+
+          echo "" >> "$OUT"
+          echo "########## 6. DRM_MEDIATEK 编译依赖 ##########" >> "$OUT"
+          grep -nE "config DRM_MEDIATEK$|config DRM_MEDIATEK\b" -A 20 src/drivers/gpu/drm/mediatek/Kconfig >> "$OUT" 2>/dev/null
+          echo "-- mtk_drm_drv.c 是否引用 iommu --" >> "$OUT"
+          grep -nE "mtk_iommu|iommu_" src/drivers/gpu/drm/mediatek/mtk_drm_drv.c 2>/dev/null | head -15 >> "$OUT"
+
+          wc -l "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe.txt
+          if-no-files-found: error
+          retention-days: 7
