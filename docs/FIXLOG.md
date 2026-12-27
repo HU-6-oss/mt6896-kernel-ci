@@ -230,3 +230,31 @@ assert allids <= covered          # 只有成立时才允许删
 
 **注意**：`full_after_xagr.bin` 是 §4 证据表里点名的文件（带 sha256），不要删；
 删任何 dump 之前先跑上面的覆盖性断言。
+
+### 7.3 刷机前预检（能省掉一整轮上机）
+
+Release `z8-boot` 里除了 `boot_z8.img`，还发布 `out.config`（270 KB）与 `HEAD.txt`。
+它们够小、可稳定下载，**在发车之前**就能确认三件事：
+
+```bash
+gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern out.config -D .work/rel --clobber
+gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern HEAD.txt  -D .work/rel --clobber
+cat .work/rel/HEAD.txt                      # run / commit / tree / kernel
+grep -E "CONFIG_COMMON_CLK_MT6895_|CONFIG_MTK_SCPSYS=" .work/rel/out.config
+```
+
+判据：本次改动涉及的符号是否真的落了地。若符号没变，**不要发车**——省一次刷机 + 一次 dump。
+
+实测（`d90901fb`，run 52122977556 的 Release）确认了根因前提：
+
+```
+CONFIG_COMMON_CLK_MT6895_CAM=m    CONFIG_COMMON_CLK_MT6895_MMSYS=m
+CONFIG_COMMON_CLK_MT6895_IMG=m    CONFIG_COMMON_CLK_MT6895_MDPSYS=m
+CONFIG_COMMON_CLK_MT6895_VCODEC=m CONFIG_COMMON_CLK_MT6895_MMINFRA=y
+CONFIG_MTK_SCPSYS=y
+```
+
+这是**当前构建谱系**的真实取值（不再依赖本地旧的 `build-outT/out.config`）。
+`=m` 的驱动不会进 vmlinux，也就没有驱动去绑那 12 个 provider 节点。
+
+注：`System.map`（7 MB）在当前网络下直连下载会超时，不作为常规预检项。
