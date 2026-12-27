@@ -19,6 +19,8 @@
 | 3 | `c35a2741` | 11:13 | debug: `# CONFIG_RANDOMIZE_BASE is not set` | 假设 KASLR 重定位撞上 RAM 启动新增的 96 MiB 保留块 | 该构建被取消（低价值）；日志后来证明 KASLR 正常：`Kernel Offset: 0x1ddd400000` | ❌ **无效**，已由 #4 撤回 |
 | 4 | `e8b45cd9` | 11:22 | config: `XAGA_MARKER_WRITER` =y；撤回 #3 | 树内 `drivers/misc/Kconfig` 自述：把 printk 镜像进 log_store 保留区 `0x7ffbf000` 的 XAGR 环，扛 AP 看门狗复位，由 LK `PL_LOG_STORE` 恢复进 expdb | **成功**：expdb 内 `0x7E10000` 出现 `XAGR` 头（`cursor=total=49536`），解出 **971 行**内核日志 | ✅ **关键突破** |
 | 5 | `e48dcbcd` | 11:41 | config: `REGULATOR_MT6363/MT6368/MT6315/RT5133` m→y | 见 #4 日志：`ufshci: deferred probe pending: wait for supplier .../regulators/VUFS12`，随后 init 找不到任何分区 → 杀 init → panic | 待构建验证 | ⏳ 待验 |
+| 6 | `52103120332`（构建） | 11:47 | — | #5 触发 | **编译失败**：`ld.lld: error: undefined symbol: devm_extdev_io_device_register`，`>>> referenced by rt5133-regulator.c:535` | ❌ 把 RT5133 一起内建是越界 |
+| 7 | `f9a98de5` | 11:50 | config: 撤回 `REGULATOR_RT5133=y`，保留 MT6363/MT6368/MT6315 | #6：RT5133 依赖 extdev 供应商；UFS 只需 mt6363 的 `VUFS12` | 待验证 | ⏳ |
 
 ---
 
@@ -31,6 +33,7 @@
 | “`POLICY.boot_ticket=1` 是放行 AVB” | HANDOFF §3：`boot_ticket` 只供 `smart_fbgate` 判断重启后是否跳过强制 fastboot，与 AVB 无关 | 机制名相近 ≠ 机制相同，要看代码 |
 | “KASLR 重定位撞保留块” | 日志 `Kernel Offset: 0x1ddd400000`，KASLR 正常工作 | — |
 | “40 秒是 TOPRGU 硬件看门狗” | XAGR 日志结尾 `Kernel panic - not syncing: Attempted to kill init` + `Rebooting in 15 seconds..` | 计时吻合 ≠ 因果成立 |
+| “这次走了全量重编 / 缓存失效” | `52103120332` 分步耗时：恢复缓存 18 s（`out` = **2.2 G**）、编译 `Image.gz` **仅 23 s**（`52101001279` 为 48 s）；慢的是“释放磁盘 197 s + 取树 104 s”与排队 | 看**分步耗时**而非总时长；`cache-hit=false` 只代表精确 key 未命中，前缀 restore-keys 仍能恢复（`du -sh out` 才是证据） |
 
 ---
 
