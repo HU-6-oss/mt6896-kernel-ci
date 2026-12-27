@@ -93,16 +93,20 @@ jobs:
           echo "matched   = ${{ steps.cache.outputs.cache-matched-key }}"
           [ -d out ] && du -sh out || echo "out/ 不存在（首次构建）"
 
-      - name: 应用 Z8 面板补丁
+      - name: 依次应用本地补丁（任一失败即终止）
         run: |
           set -e
           cd src
-          git apply -v ../patches/0001-panel-novatek-nt36672c.patch || { echo "!!! 面板补丁应用失败，终止构建 !!!"; exit 1; }
-          echo "PATCH APPLIED"
-          # 补丁文件 mtime 必须是"现在"，才能让 make 只重编被改的文件
-          git -c user.email=ci@local -c user.name=ci commit -qam "ci: panel patch" && echo "COMMITTED (tree clean)"
+          for p in ../patches/0*.patch; do
+            echo "--- 应用 $p"
+            git apply -v "$p" || { echo "!!! 补丁应用失败: $p，终止构建 !!!"; exit 1; }
+            git -c user.email=ci@local -c user.name=ci commit -qam "ci: $(basename "$p")"
+          done
+          echo "ALL PATCHES APPLIED (tree clean)"
           git status --porcelain | head
-          grep -n "nt36672c" drivers/gpu/drm/panel/panel-novatek-nt36672e.c | head -5
+          git log --oneline -3
+          grep -n "nt36672c" drivers/gpu/drm/panel/panel-novatek-nt36672e.c | head -3
+          grep -n "unavailable (%ld), skipped" drivers/spmi/spmi-mtk-pmif.c | head -2
 
       - name: 合并 Z8 配置
         run: |
