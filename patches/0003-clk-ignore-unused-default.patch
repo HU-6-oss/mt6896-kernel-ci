@@ -1,0 +1,38 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] clk: keep unused clocks running by default (bring-up)
+
+The generic clk teardown at late_initcall turns off every clock that no
+driver has claimed yet:
+
+    disable_unused - ufspdn_u_0_hciaes
+    disable_unused - ufspdn_u_0_hciufs
+    disable_unused - ufsao_u_ao_0_sysclk / rx_clk0 / rx_clk1 / tx_clk ...
+
+On this board ufshci is still probing (it used to be deferred on the PMIC
+supply), so its clocks are "unclaimed" at that point and get gated. The
+controller then never reaches link-up:
+
+    ufshcd-mtk 112b0000.ufshci: probe with driver ufshcd-mtk failed with error -110
+
+Default clk_ignore_unused to true for bring-up; the "clk_ignore_unused"
+kernel parameter still works and there is no way to opt back out, which is
+fine for a bring-up kernel. Drop this patch once the storage stack probes
+in the normal order.
+---
+ drivers/clk/clk.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
+--- a/drivers/clk/clk.c
++++ b/drivers/clk/clk.c
+@@ -1577,7 +1577,7 @@
+ 		clk_core_disable_unprepare(core->parent);
+ }
+ 
+-static bool clk_ignore_unused __initdata;
++static bool clk_ignore_unused __initdata = true;
+ static int __init clk_ignore_unused_setup(char *__unused)
+ {
+ 	clk_ignore_unused = true;
+-- 
+2.43.0
