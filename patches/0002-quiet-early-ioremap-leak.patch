@@ -1,0 +1,46 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] mm: early_ioremap: do not WARN on MediaTek's leftover slot
+
+MediaTek's early ioremap users leave one FIX_BTMAPS slot mapped, so
+check_early_ioremap_leak() fires on every boot:
+
+    ------------[ cut here ]------------
+    Debug warning: early ioremap leak of 1 areas detected.
+    WARNING: mm/early_ioremap.c:105 at check_early_ioremap_leak+0x64/0x70
+
+WARN() also dumps a full register frame (~40 lines). On this device the
+kernel log is captured through a 56 KB XAGR ring, and that dump pushes the
+UFS probe details we need straight out of the ring.
+
+Keep the detection, drop the WARN/backtrace.
+---
+ mm/early_ioremap.c | 14 +++++++++-------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/mm/early_ioremap.c b/mm/early_ioremap.c
+--- a/mm/early_ioremap.c
++++ b/mm/early_ioremap.c
+@@ -99,11 +99,17 @@
+ 		if (prev_map[i])
+ 			count++;
+ 
+-	if (WARN(count, KERN_WARNING
+-		 "Debug warning: early ioremap leak of %d areas detected.\n"
+-		 "please boot with early_ioremap_debug and report the dmesg.\n",
+-		 count))
++	/*
++	 * z8 bring-up: MediaTek keeps one early-ioremap slot mapped, so this check
++	 * fires on every boot and dumps a whole register frame (~40 lines) into the
++	 * 56 KB XAGR ring, pushing the UFS probe details we actually need out of it.
++	 * Keep the detection, drop the WARN/backtrace.
++	 */
++	if (count > 0) {
++		pr_debug("early ioremap leak of %d areas (suppressed)
++", count);
+ 		return 1;
++	}
+ 	return 0;
+ }
+ late_initcall(check_early_ioremap_leak);
+-- 
+2.43.0
