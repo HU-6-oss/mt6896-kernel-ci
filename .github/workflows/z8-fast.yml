@@ -29,13 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 释放磁盘空间
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost \
-                      "$AGENT_TOOLSDIRECTORY" /usr/share/swift /usr/lib/jvm || true
-          sudo apt-get clean
-          df -h /
-
       - name: 安装依赖
         run: |
           sudo apt-get update -qq
@@ -44,10 +37,15 @@ jobs:
             libdw-dev dwarves clang-18 lld-18 llvm-18 patch
           df -h /
 
-      - name: 取 xaga 7.3 树（带重试）
+      # 合并步骤：删除无用工具链(原 121~197s) 与 clone 树(原 101~104s) 互不依赖 -> 并行
+      - name: 并行：后台释放磁盘 + 前台取 xaga 树
         id: tree
         run: |
           set -e
+          ( sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost                         "$AGENT_TOOLSDIRECTORY" /usr/share/swift /usr/lib/jvm || true
+            sudo apt-get clean ) &
+          CLEAN_PID=$!
+
           URL=https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3
           for i in 1 2 3 4; do
             rm -rf src
@@ -62,11 +60,11 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "TREE_SHA=$SHA" >> "$GITHUB_ENV"
           echo "tree sha = $SHA"
+          wait $CLEAN_PID || true
+          df -h /
           head -3 src/Makefile
           du -sh src
 
-      # 把整棵树的 mtime 压到 2020-01-01，让后面打的补丁（mtime=现在）
-      # 成为唯一"比缓存 .o 新"的文件。这是增量重编能生效的关键。
       - name: 压平 mtime（增量编译前提）
         run: |
           set -e
