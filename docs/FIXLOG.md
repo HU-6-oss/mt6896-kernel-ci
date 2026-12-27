@@ -274,3 +274,38 @@ CONFIG_MTK_SCPSYS=y
 **教训**：`adb reboot bootloader` 后的等待不能照抄"20 秒应该够了"，要实测。
 若那一步拿到空的 `fastboot devices`，`expdb_pull.py` 会因为 `Z8_SN` 为空而静默回落到
 AEE 序列号 `0123456789ABCDEF`，pull 失败但不报错 —— 这时用 `.work/repull.sh <tag>` 补救。
+
+---
+
+## 10. 构建加速：为什么加 ccache 而不是放宽 `out/` 缓存
+
+**现象**：每一轮都要全量重编（约 20 分钟），即使只改了一个补丁或一个配置符号。
+
+**原因**：`z8-fast.yml` 的 `out/` 缓存 key 是
+
+```yaml
+z8out-${{ steps.tree.outputs.sha }}-${{ hashFiles('configs/**', 'patches/**') }}
+```
+
+而且**刻意没有 `restore-keys`**。所以 `patches/` 或 `configs/` 任一改动 → key 变 → miss → 全量。
+
+**为什么不能简单放宽 `restore-keys`**（这条很容易被后人重新尝试）：
+
+流程顺序是「压平 mtime（全树 → 2020）→ 恢复 out/ → 应用补丁」。被**应用**的补丁没问题
+（文件 mtime 变新 → 重编）；但被**撤回**的补丁会让源文件回到 pristine，mtime 仍是 2020，
+而缓存里的 `.o` 是"打补丁时"编的、还更新 —— make 判定无需重编，于是**旧行为复活**。
+这正是 `#17` 观测到的现象。
+放宽 key 的代价不是构建失败，而是**静默产出错误的内核**，比失败更糟。
+
+**采用的办法**：加 ccache。它按**预处理后的内容哈希**命中，与 mtime 完全无关：
+
+- `恢复 ccache`：key `<tree_sha>-<run_id>`，`restore-keys` 只放宽到同一棵树；
+- `ccache 是否可用`：没有 ccache 时自动退回普通编译（只慢不错）；
+- `CC`/`HOSTCC` 前置 `ccache`，`CCACHE_COMPILERCHECK=content`、`CCACHE_MAXSIZE=3G`、`CCACHE_NOHASHDIR=1`；
+- 编译后 `ccache -s` 便于核对命中率；key 带 `run_id` 避免每次改动新增缓存撞 10 GB 上限。
+
+**如何验证收益**：下一次构建后看日志里的 `ccache -s` 命中率，以及「编译 Image.gz」这一步的耗时。
+
+**顺带修掉的相关缺陷**：`tools/xagr_copies.py` 与 `tools/xagr_verdict.py` 原本按线性读环形缓冲，
+一旦日志超过 56 KB 回绕就会读到乱序内容（把"没看到某行"误判成"没发生某件事"）。
+已改为按 `cursor` 回绕取正文，并在未回绕的旧 dump 上回归验证输出逐字一致。
