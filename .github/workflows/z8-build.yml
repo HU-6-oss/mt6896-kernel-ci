@@ -124,5 +124,6 @@ jobs:
             out.config
             out/include/config/kernel.release
             boot_z8.img
+            vendor_dlkm_z8.img
           if-no-files-found: warn
           retention-days: 30
