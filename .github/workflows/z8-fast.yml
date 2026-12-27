@@ -81,10 +81,15 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: out
+          # 只认精确 key（tree + 配置 + 补丁集的哈希）。
+          #
+          # 不能加宽泛的 restore-keys：撤回/修改一个补丁只会把源码恢复，
+          # 而我们把整棵树的 mtime 压到 2020（增量编译的前提），于是 make
+          # 认为缓存里的 .o 比源码新、**不会重编该文件**，旧对象里的补丁
+          # 就残留下来了（实测：撤回 scpsys 补丁后，新内核里仍带它的
+          # "(skipped)" 文本并继续 oops）。
+          # 宁可补丁/配置一变就全量重编，也不要陈旧对象。
           key: z8out-${{ steps.tree.outputs.sha }}-${{ hashFiles('configs/**', 'patches/**') }}
-          restore-keys: |
-            z8out-${{ steps.tree.outputs.sha }}-
-            z8out-
           enableCrossOsArchive: false
 
       - name: 缓存命中情况
