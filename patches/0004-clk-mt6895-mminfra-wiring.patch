@@ -1,0 +1,53 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] clk: mediatek: wire up the MT6895 mminfra_config clock driver
+
+clk-mt6895-mminfra.c binds "mediatek,mt6895-mminfra_config", but the tree
+has neither a Kconfig entry nor a Makefile line for it, so the provider is
+never built:
+
+    mtk-scpsys-mt6895 1c001000.power-controller: Subsys clk get fail -517
+    mtk-scpsys-mt6895 1c001000.power-controller: mm_infra: subsys clk unavailable
+
+With the provider missing, mtk-scpsys defers as a whole and every consumer
+of <&scpsys N> waits forever - ufshci (power-domains = <&scpsys 2>) never
+even reaches its probe.
+
+Add the Kconfig symbol and the Makefile line so the driver can be built in
+via CONFIG_COMMON_CLK_MT6895_MMINFRA=y.
+---
+ drivers/clk/mediatek/Kconfig  | 11 +++++++++++
+ drivers/clk/mediatek/Makefile |  1 +
+ 2 files changed, 12 insertions(+)
+
+--- a/drivers/clk/mediatek/Kconfig
++++ b/drivers/clk/mediatek/Kconfig
+@@ -1993,6 +1993,17 @@
+ 	  If you wish to use clock resources from the mmsys device,
+ 	  say Y. Otherwise, say N.
+ 
++config COMMON_CLK_MT6895_MMINFRA
++	tristate "Clock driver for MediaTek MT6895 mminfra_config"
++	depends on COMMON_CLK_MT6895
++	help
++	  This driver supports the MediaTek MT6895 mminfra_config clock gate
++	  controller.  The driver already exists in the tree
++	  (clk-mt6895-mminfra.c) but had no Kconfig entry and no Makefile line,
++	  so nothing ever registered the "mediatek,mt6895-mminfra_config"
++	  provider.  Without it mtk-scpsys cannot get its mm_infra subsys clock
++	  and defers the whole power-controller.
++	
+ config COMMON_CLK_MT6895_PERI
+ 	tristate "Clock driver for MediaTek MT6895 peri"
+ 	depends on COMMON_CLK_MT6895
+--- a/drivers/clk/mediatek/Makefile
++++ b/drivers/clk/mediatek/Makefile
+@@ -167,6 +167,7 @@
+ obj-$(CONFIG_COMMON_CLK_MT6895_CCU) += clk-mt6895-ccu.o
+ obj-$(CONFIG_COMMON_CLK_MT6895_IMG) += clk-mt6895-img.o
+ obj-$(CONFIG_COMMON_CLK_MT6895_MMSYS) += clk-mt6895-mmsys.o
++obj-$(CONFIG_COMMON_CLK_MT6895_MMINFRA) += clk-mt6895-mminfra.o
+ obj-$(CONFIG_COMMON_CLK_MT6895_PERI) += clk-mt6895-peri.o
+ obj-$(CONFIG_COMMON_CLK_MT6895_BUS) += clk-mt6895-bus.o
+ obj-$(CONFIG_COMMON_CLK_MT6895_MDPSYS) += clk-mt6895-mdpsys.o
+-- 
+2.43.0
