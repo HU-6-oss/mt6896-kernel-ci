@@ -141,3 +141,23 @@ python tools/xagr_parse.py expdb/full.bin
 | 重置基线 | 用原厂 `z8-dump/boot.img` `fastboot boot` 进一次系统 | `PL_LOG_STORE` 连续约 10 次未进系统会**暂停写 expdb**，必须靠这次进系统恢复 |
 
 **每轮验证三件套**：①期待的新字符串出现了吗 ②构建号是多少 ③XAGR 头 `total` 变了吗（变了才说明日志内容真的换了）。
+
+---
+
+## 8. `ufshci@112b0000` 的完整依赖图（原厂 DTS 解析 + 配置核对，2026-12-27）
+
+`ufshci` 要进 probe，下面每一项的 provider 都必须**有驱动且是内建**（模块在 7.3 上根本加载不了）。
+fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，而且**一行日志都不留**。
+
+| 依赖 | provider 节点 | 其 compatible | 驱动配置符号 | 状态 |
+|---|---|---|---|---|
+| clocks ×6（phy_tx_sym/phy_rx_sym0/1/unipro_sys/unipro_sap/phy_sap） | `soc/syscon@112b8000` | `mediatek,mt6895-ufs_ao_config` | `COMMON_CLK_MT6895_PERI=y` | ✅ 日志中 `112b8000 syscon init` 成功 |
+| clocks ×2（ufs_ck/ufs_fde_ck） | `soc/syscon@112bc000` | `mediatek,mt6895-ufs_pdn_cfg` | `COMMON_CLK_MT6895_PERI=y` | ✅ 日志中 `112bc000 syscon init` 成功 |
+| clocks ×2（ufs_fde/ufs） | `soc/syscon@10000000` | `mediatek,mt6895-topckgen` | `COMMON_CLK_MT6895=y` | ✅ |
+| resets ×2 | `syscon@112b8000/reset-controller`、`syscon@112bc000/reset-controller` | `ti,syscon-reset` | `RESET_TI_SYSCON=y` | ✅ |
+| `vcc-supply` | `spmi@1c804000/pmic@4/regulators/VEMC` | — | `MFD_MTK_SPMI_PMIC=y` + `REGULATOR_MT6363=y` | ✅ |
+| `vccq-supply` | `spmi@1c804000/pmic@4/regulators/VUFS12` | — | 同上 | ✅ |
+| `power-domains = <0x4 0x2>` | `soc/power-controller@1c001000` | `mediatek,mt6895-scpsys` | `MTK_SCPSYS=y`，但它自己的 17 个时钟 provider 里有 12 个是 `=m` | ⚠️ **唯一的缺口**，`d1762f03` 在修 |
+
+**这张表怎么用**：以后再遇到"某设备一行日志都没有"，先照这个格式把它的 `clocks`/`resets`/`power-domains`/`*-supply` 逐项解析出 provider，
+再核对 provider 的驱动符号是不是 `=y`。**不必先去怀疑 probe 里的代码逻辑**——被 fw_devlink 挡住时根本进不到那里。
