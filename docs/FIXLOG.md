@@ -26,7 +26,14 @@
 | 10 | `a2ceaabd` | 12:06 | patch `0002-spmi-optional-vlp-clocks.patch`：`of_clk_get_by_name` 失败改为 warn+跳过并压缩数组；工作流改为遍历 `patches/0*.patch` | #9 的 `-2`：这棵树**没有 mt6895 的 `vlp_cksys` 时钟 provider**（只有 `clk-mt8196-vlpckgen.c`），而 vivo 5.10 DT 的 `spmi@1c804000` 把三个 `vlp_*_clk_mux` 指向 `syscon@1c013000`（`mediatek,mt6895-vlp_cksys`） | 构建中（`52105941803`）；判据=不再有 `failed to get clock: -2`、`VUFS12` 出现、`/dev/block` 出现 | ⏳ |
 | 11 | `11dd8229` | 12:20 | config: `MFD_MTK_SPMI_PMIC=y` | `mt6363` 从未实例化（MFD 是 =m） | XAGR `#9`：`mt6363-auxadc/-efuse/-consys/-mt6895-regulator` 全部出现；UFS 等待对象从 `VUFS12` 变为 `112bc000.syscon` | ✅ 成立 |
 | 12 | `75c4da10` | 12:32 | config: `COMMON_CLK_MT6895_PERI=y` | `syscon@112bc000` 的驱动就是 `clk-mt6895-peri.c`（`.compatible="mediatek,mt6895-ufs_pdn_cfg"`），=m 时节点无人绑定 | XAGR `#10`：`112bc000/112b8000 syscon init begin/end` 均成功；UFS 首次真正 probe，但 `failed with error -110`(ETIMEDOUT) | ✅ 成立（卡点前移） |
-| 13 | `a7bb2b96` | 12:41 | config: `MTK_SCPSYS=y`（`MTK_SCPSYS_PM_DOMAINS=y`） | ufshci 有 `power-domains = <&scpsys 2>` | XAGR `#11`：SCPSYS 自身 defer —— `Subsys clk get fail -517` / `mm_infra: subsys clk unavailable`（`clk-mt6895-mminfra.c` 不在 Makefile 里，该 provider 本树不存在）；UFS 仍 `-110` | ⚠️ 未解决 |
+| 13 | `a7bb2b96` | 12:41 | config: `MTK_SCPSYS=y`（`MTK_SCPSYS_PM_DOMAINS=y`） | ufshci 有 `power-domains = <&scpsys 2>` | XAGR `#11`：SCPSYS 自身 defer —— `Subsys clk get fail -517` / `mm_infra: subsys clk unavailable`（`clk-mt6895-mminfra.c` 不在 Makefile 里，该 provider 本树不存在）；~~UFS 仍 `-110`~~ **【已更正】**：`#11` 全文 1042 行里 `-110` 出现 **0** 次、`ufshcd` 也是 **0** 次——`-110` 只存在于 `#10`（`ufshcd=3`）。启用 SCPSYS 后 UFS 从"probe 超时"退化为"根本不 probe" | ⚠️ 未解决（措辞已更正，见 §2） |
+| 14 | `d2d13bcd` | 12:56 | config: `CMDLINE_EXTEND` + `loglevel=4` | 环容量 56 KB（`0xE000`）已被 1042 行撑满，UFS 早期细节被挤出 | 构建 `#12`：`total` 由 54311 **反升**到 54546、`ufshcd` 仍 0 | ⚠️ **无效**：`loglevel` 只压 console，`printk` 环仍全量记录 |
+| 15 | `a9547f86` + `e90ec3c6` | 13:05 / 13:11 | patch `0002`：静音 early ioremap leak 的 WARN 寄存器转储（保留检测）；并用 `diff -u` 重生成（上一版字符串转义换行导致 `unterminated macro`） | leak 每轮占约 40 行环，把 UFS probe 细节挤出去 | 构建 `#13`：feat 位 `001→000`（leak 文本消失），`total` 54546→**44637**（回收 9,909 字符 ≈18%）；`ufshcd` 仍 0 | ✅ 补丁生效、环容量已回收；UFS 未动 |
+| 16 | `d386245c` + `772fdced` | 13:22 / 13:35 | config: 关 `MTK_CLK_DISABLE_UNUSED`；patch: `clk_ignore_unused` 默认开 | **`#11` 原文第 873~895 行**：`disable_unused - ufspdn_u_0_hciaes` / `ufsao_u_ao_0_{sysclk,mmpsap,umpsap,rx_clk0,rx_clk1,tx_clk}` 等 11 个 UFS 时钟被 `clk_disable_unused` 关掉 | 构建 `#14`(nodisable) / `#15`(clk_ignore_unused)：`ufshcd` 均 0，且 `#11` 起连 `-110` 都不再出现 → 无从对照 | ⏳ 假设有直接证据但**未验证**（此时 UFS 连 probe 都进不去） |
+| 17 | `643d3e63` → `e1581a7d` | 13:45 → 14:00 | patch `0004`(暂): scpsys 拿不到子域时钟时 warn+跳过、不再整体 defer → **已撤回** | `#11` 第 953/954 行：`Subsys clk get fail -517`、`mm_infra: subsys clk unavailable` | 构建 `#16`：feat 位变 `010`（skipped 文本出现），随即 **oops** —— `ERR_PTR(-517)`（`0xfffffffffffffdfb`）被当成功指针解引用 → `Kernel panic: Oops` | ❌ 已撤回（把 defer 变成 oops，破坏性更大） |
+| 18 | `19d7375f` + `f2aee56b` | 14:01 / 14:08 | patch `0004`(新): 给 `clk-mt6895-mminfra.c` 补 Kconfig+Makefile 编入内核，并去掉本树不存在的 `.remove = mtk_clk_simple_remove` | `clk-mt6895-mminfra.c` 在树里却**从未被构建**（这也正是它按另一版 clk 核编写、引用不存在符号的原因），导致 `mtk-scpsys` 拿不到 `mm_infra` 子域时钟而整体 defer | 构建 `#18`：`XAGA-MMINFRA: probe ret=0` 出现（feat 位 `100`）；`Subsys clk get fail` 消失 | ✅ 成立；但 SCPSYS 自身仍 `drv=NONE`（未绑定驱动），UFS 未启动 |
+| 19 | `eb3ba858` | 14:19 | ci: 增量缓存只认**精确 key**（tree+configs+patches 哈希），补丁一变即全量重编 | 构建 `#17` feat[**110**]：撤回 scpsys 补丁**之后**，`Subsys clk get fail -517 (skipped)` 文本**仍在**——源码 mtime 被压到 2020，`make` 判定无需重编，陈旧 `.o` 被沿用 | 构建 `#18` feat[**100**]：skipped 文本消失、mminfra 在位、ioremap 噪音消失 → 无陈旧对象 | ✅ 成立。**判据固化**：日志里是否出现"已撤回补丁独有字符串" |
+| 20 | `d90901fb` | 14:29 | patch `0005`：`mt6363-regulator` 自身 `of_node` 为 NULL 时回退到父 PMIC 的 `regulators` 子节点、按 regulator 名逐个匹配并即时 `of_node_put` | `#18` 第 807/816 行：`mt6363-mt6895-regulator: Failed to locate of_node [id: -1]`、`mt6368-regulator: Failed to locate of_node [id: -1]`。机制：MFD cell 的 `.of_compatible="mediatek,mt6363-regulator-mt6895"` 对应节点在 vivo 5.10 DTB 里不存在（容器节点名为 `regulators` 且无 compatible）⇒ `mfd_add_devices()` 匹配不到 ⇒ `config.of_node` 全 NULL ⇒ 消费者无法解析 `<&VEMC>`/`<&VUFS12>` ⇒ `ufshci` 永久 defer | 构建 `52122977556`（commit `d90901fb`）进行中 | ⏳ 待验：判据=该报错消失 → `ufshcd` 出现 → `/dev/block` / init 分区出现 |
 
 ---
 
@@ -42,6 +49,9 @@
 | “这次走了全量重编 / 缓存失效” | `52103120332` 分步耗时：恢复缓存 18 s（`out` = **2.2 G**）、编译 `Image.gz` **仅 23 s**（`52101001279` 为 48 s）；慢的是“释放磁盘 197 s + 取树 104 s”与排队 | 看**分步耗时**而非总时长；`cache-hit=false` 只代表精确 key 未命中，前缀 restore-keys 仍能恢复（`du -sh out` 才是证据） |
 | “`spmi-mtk-pmif.c` 是生效的 SPMI 驱动，补它就能修 SPMI 时钟” | 打补丁后我加的 `clock %s unavailable` **出现 0 次**；真正的消息 `[PMIF]:failed to get clock: -2` 来自 `spmi-mtk-pmif-core.c`，且是 `dev_notice`（不致命），`spmi spmi-0:` 本来就注册成功 | 判据必须是“日志里出现我预期的行”；没有就是没生效 |
 | “`CONFIG_DM_LINEAR` 缺失导致 super 挂不上” | `drivers/md/Makefile`：`dm-mod-y += … dm-linear.o`，dm-linear **无条件**编进 dm-mod；该树根本没有 `CONFIG_DM_LINEAR` 符号，我写的那行被 kconfig 静默丢弃 | 加配置前先在树里确认符号存在（`grep -n "config X" */Kconfig`），否则等于往空处写 |
+| "#13 那一版 UFS 仍报 `-110` 超时" | `#11` 全文 1042 行里 `grep -c -- "-110"` = **0**、`ufshcd` = **0**；`-110` 只出现在 `#10`（`ufshcd=3`） | **换一个构建就必须把"上一份的观测"清零重测**；把旧结论顺延到新构建号上，会凭空造出一条因果 |
+| "`loglevel=4` 能给 UFS 细节腾出环空间" | 构建 `#12` 的 `total` 由 54311 **升到** 54546 | `loglevel` 只影响 console 打印级别，`printk` 环形缓冲依旧全量记录——要减环内行数只能减少 `printk` 调用本身 |
+| "撤回补丁后重新构建就等于补丁已消失" | `#17` feat[**110**] 里被撤回的 scpsys 补丁文本仍在；`#18` 换精确缓存 key 后才消失 | 增量构建 + 源码 mtime 被压到 2020 ⇒ `make` 不重编。**判据只能是"日志里有没有该补丁独有字符串"**，不是"我撤回了没有" |
 
 ---
 
@@ -107,6 +117,24 @@ python tools/xagr_parse.py expdb/full.bin
 
 ## 6. 待办
 
-1. 等 #5（PMIC regulator 内建）构建完成 → 同一套取证流程 → 看 `ufshci` 是否不再 deferred、`init` 是否找到分区。
-2. 若 UFS 起来但 init 仍缺分区：检查 `ueventd` 是否能读 GPT、`/dev/block/by-name` 是否生成。
-3. `pstore: backend (ramoops) writing error (-28)` = ENOSPC，说明 ramoops 区对 7.3 的日志量偏小；后续可调 `ramoops.console_size`（属 LK cmdline，暂不动）。
+1. 等 `52122977556`（patch `0005`，commit `d90901fb`）构建完成 → 同一套取证流程 → 判据：`Failed to locate of_node` 消失 → `ufshcd` 出现 → `/dev/block` / init 分区出现。
+2. 若 regulator 仍注册不上：退路是让 `ufshcd-pltfrm` 把 `vcc`/`vccq` 当可选（LK 交权时这些轨已上电），或改 MFD cell 的匹配方式。
+3. 若 UFS 起来但 init 仍缺分区：检查 `ueventd` 是否能读 GPT、`/dev/block/by-name` 是否生成。
+4. SCPSYS 自身仍是 `drv=NONE`（未绑定驱动），需单独确认 `mtk-scpsys-mt6895` 的 probe 是否真正完成。
+5. `pstore: backend (ramoops) writing error (-28)` = ENOSPC，说明 ramoops 区对 7.3 的日志量偏小；后续可调 `ramoops.console_size`（属 LK cmdline，暂不动）。
+
+---
+
+## 7. 取证链路（已打通，勿重复造轮子）
+
+| 环节 | 工具/做法 | 关键坑 |
+|---|---|---|
+| 读分区 | `tools/expdb_pull.py`（LK 原始协议，需 `Z8_SN=<序列号>`，2~28 MB/s） | 官方 fastboot CLI 的 `fetch` 被 `max-fetch-size` 预检堵死，**不可用** |
+| 读多少 | **整个 expdb**：`--offset 0 --len 0x8000000` | 只读尾部会漏掉旧副本，得出"日志没了"的错误结论 |
+| 内核早期日志 | XAGR 环（`CONFIG_XAGA_MARKER_WRITER=y`，DRAM `0x7ffbf000`，正文环 @`+0x2000` 长 `0xE000`，头为 `u32 magic "XAGR"/cursor/total`） | 它扛复位，由 LK `PL_LOG_STORE` 写回 expdb；`pstore` 本身塞不下 |
+| 选副本 | 先 `tools/xagr_parse.py <dump> --list`，按**特征位**判定 | expdb 长期保留 7 份以上历史副本；构建号 `#N` 会因缓存复用而回退或重复，**绝不能按文件偏移或 `#N` 大小选** |
+| 提环 | `--off <偏移>` 导出指定副本，`--grep` 过滤 | — |
+| 下载产物 | `tools/par_fetch.py`（32 路并行 ~533 KB/s，自带 sha256） | 单流仅 20~34 KB/s；`gh run download` 在 Windows 上会卡死；`github.com` 直链不通，只有 `api.github.com` 可用 |
+| 重置基线 | 用原厂 `z8-dump/boot.img` `fastboot boot` 进一次系统 | `PL_LOG_STORE` 连续约 10 次未进系统会**暂停写 expdb**，必须靠这次进系统恢复 |
+
+**每轮验证三件套**：①期待的新字符串出现了吗 ②构建号是多少 ③XAGR 头 `total` 变了吗（变了才说明日志内容真的换了）。
