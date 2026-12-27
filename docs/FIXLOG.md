@@ -175,3 +175,38 @@ fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，�
 
 **判据工具**：`tools/xagr_verdict.py <dump>` 直接按三级判据给 PASS/FAIL，并带反证位
 （`drv=NONE`、`Failed to mount required partitions early` 等），避免"没有日志"被误读成"失败"或"没跑到"。
+
+---
+
+## 9. 生成代码/补丁时的转义坑（2026-12-27，已实测踩到）
+
+**现象**：补丁 `0006` 让整个内核编译失败：
+
+```
+drivers/base/platform.c:1515: error: expected expression
+  dev_err(_dev, "XAGA-PLAT: of_clk_set_defaults failed %d
+                                                 ^ 缺 \n"
+drivers/base/platform.c:1525: error: unterminated function-like macro invocation
+```
+
+**原因**：在 bash 里用 `python - <<'PY'` 生成含 C 字符串的源文件时，`\n` 会经过
+**JSON（工具参数）→ shell → python 字符串字面量** 三层转义，最终变成**真实换行**，
+于是 C 字符串跨行、"unterminated"。
+
+同一个提交里的 `0007` 没有中招，因为它是用 `write_file` 直接写入文件的，少一层转义。
+
+**判据（提交前必做）**：对所有新增的含反斜杠的行，用 python 打 `repr` 逐行核对——
+
+```bash
+python -c "
+for i,l in enumerate(open('patches/xxx.patch',encoding='utf-8'),1):
+    if 'XAGA-' in l: print(i, repr(l))
+"
+```
+
+- 正确：`'+...%d\n\", tag,\n'`  ← 内容里是**一个反斜杠**加 `n`
+- 错误：`'+...failed %d\n'`      ← `\n` 是**真实换行**，字符串必然被截断
+
+**规则**：凡是需要写反斜杠（`\n`、`\t`、`%pOF` 之外的转义）到文件里，一律用
+`write_file` 直写；若必须用 shell，则改用 python 的 `chr(92)+'n'` 或从文件读入模板，
+不要再叠加转义层。
