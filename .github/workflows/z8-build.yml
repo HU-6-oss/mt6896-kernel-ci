@@ -113,6 +113,26 @@ jobs:
           python3 tools/repack_boot.py boot.img out/arch/arm64/boot/Image.gz boot_z8.img
           ls -lh boot_z8.img
 
+      - name: 编 vendor 模块并打包 vendor_dlkm（与内核同一次构建，vermagic 必一致）
+        continue-on-error: true
+        run: |
+          set -e
+          make -C src O="$PWD/out" -j"$(nproc)" $COMMON \
+            KCONFIG_CONFIG="$PWD/out.config" \
+            KCFLAGS="-Wno-format -Wno-format-extra-args -Wno-format-security" \
+            CONFIG_MODPOST_WARN=1 modules > modules.log 2>&1 || { grep -iE "error" modules.log | head -10; tail -10 modules.log; exit 1; }
+          rm -rf dlkm_root && mkdir -p dlkm_root/lib/modules/z8-gki
+          find out -name '*.ko' -exec cp {} dlkm_root/lib/modules/z8-gki/ \;
+          find dlkm_root -name '*.ko' -print0 | xargs -0 -n1 -P"$(nproc)" \
+            /usr/lib/llvm-18/bin/llvm-strip --strip-debug 2>/dev/null || true
+          echo "模块数: $(ls dlkm_root/lib/modules/z8-gki | wc -l)"
+          du -sh dlkm_root
+          sudo apt-get install -y -qq erofs-utils
+          mkfs.erofs -z lz4 -b 4096 vendor_dlkm_z8.img dlkm_root
+          ls -lh vendor_dlkm_z8.img
+          K=$(ls dlkm_root/lib/modules/z8-gki/*.ko | head -1)
+          echo "$(basename $K) -> $(strings "$K" | grep -m1 '^vermagic=')"
+
       - name: 上传
         uses: actions/upload-artifact@v4
         with:
