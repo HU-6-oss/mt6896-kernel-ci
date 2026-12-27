@@ -13,64 +13,62 @@ jobs:
     steps:
       - name: 取 xaga 7.3 树并定位符号
         run: |
-          set -u
+          set +e
           git clone -q --depth 1 -b android18-7.3 \
             https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3 src
-          echo "TREE_SHA=$(git -C src rev-parse HEAD)" | tee -a "$GITHUB_ENV"
+          echo "TREE_SHA=$(git -C src rev-parse HEAD)"
           OUT=probe.txt
-          : > "$OUT"
+          {
+            echo "########## 1. 17 个未定义符号：定义处（带文件/行号） ##########"
+            # 一趟 grep 出全部，比 18 趟快得多
+            grep -rnE --include=*.c \
+              "^[A-Za-z_].*[ *](ao_secure_dbg_switch_by_atf|get_peri_iommu_id|mtk_emidbg_dump|mtk_iommu_debug_reset|mtk_iommu_get_mau_config|mtk_iommu_get_port_name|mtk_iommu_pm_trace|mtk_iommu_sec_bk_init_by_atf|mtk_iommu_sec_bk_irq_en_by_atf|mtk_iommu_secure_bk_backup_by_atf|mtk_iommu_secure_bk_restore_by_atf|mtk_iommu_secure_bk_tf_dump|mtk_iommu_tlb_sync_trace|mtk_iova_map|mtk_iova_map_dump|mtk_iova_unmap|peri_tf_analyse|report_custom_iommu_fault)[ ]*\(" \
+              src 2>/dev/null | head -60
 
-          echo "########## 1. 17 个未定义符号的定义位置 ##########" >> "$OUT"
-          for s in ao_secure_dbg_switch_by_atf get_peri_iommu_id mtk_emidbg_dump \
-                   mtk_iommu_debug_reset mtk_iommu_get_mau_config mtk_iommu_get_port_name \
-                   mtk_iommu_pm_trace mtk_iommu_sec_bk_init_by_atf mtk_iommu_sec_bk_irq_en_by_atf \
-                   mtk_iommu_secure_bk_backup_by_atf mtk_iommu_secure_bk_restore_by_atf \
-                   mtk_iommu_secure_bk_tf_dump mtk_iommu_tlb_sync_trace mtk_iova_map \
-                   mtk_iova_map_dump mtk_iova_unmap peri_tf_analyse report_custom_iommu_fault; do
-            echo "" >> "$OUT"
-            echo "----- $s" >> "$OUT"
-            grep -rn --include=*.c --include=*.h -E "[ *]$s[ ]*\(|EXPORT_SYMBOL.*\($s\)" src \
-              | grep -vE "^\S+:[0-9]+:\s*\*" | head -6 >> "$OUT"
-          done
+            echo ""
+            echo "########## 2. drivers/misc/mediatek/iommu/Makefile ##########"
+            cat src/drivers/misc/mediatek/iommu/Makefile 2>/dev/null
 
-          echo "" >> "$OUT"
-          echo "########## 2. drivers/misc/mediatek/iommu ##########" >> "$OUT"
-          cat src/drivers/misc/mediatek/iommu/Makefile >> "$OUT"
-          echo "" >> "$OUT"
-          echo "-- iommu_debug.c 里的 EXPORT 与 #if 守卫 --" >> "$OUT"
-          grep -nE "^#if|EXPORT_SYMBOL" src/drivers/misc/mediatek/iommu/iommu_debug.c >> "$OUT" 2>/dev/null
+            echo ""
+            echo "########## 3. iommu_debug.c / iommu_secure.c 导出符号 ##########"
+            grep -nE "EXPORT_SYMBOL" src/drivers/misc/mediatek/iommu/*.c 2>/dev/null | head -40
 
-          echo "" >> "$OUT"
-          echo "########## 3. MTK EMI 目录与 Kconfig 符号 ##########" >> "$OUT"
-          ls src/drivers/misc/mediatek | grep -iE "emi|iommu" >> "$OUT"
-          grep -rn "config MTK_EMI" src/drivers/misc/mediatek/*/Kconfig src/drivers/misc/mediatek/Kconfig >> "$OUT" 2>/dev/null
-          echo "-- emi Makefile --" >> "$OUT"
-          cat src/drivers/misc/mediatek/emi/Makefile >> "$OUT" 2>/dev/null
-          echo "-- emi mt6895 子目录 --" >> "$OUT"
-          ls src/drivers/misc/mediatek/emi/mt6895 2>/dev/null >> "$OUT"
-          cat src/drivers/misc/mediatek/emi/mt6895/Makefile >> "$OUT" 2>/dev/null
+            echo ""
+            echo "########## 4. MTK EMI 目录 ##########"
+            ls src/drivers/misc/mediatek | grep -iE "emi|iommu"
+            echo "-- emi Makefile --"
+            cat src/drivers/misc/mediatek/emi/Makefile 2>/dev/null
+            echo "-- emi/mt6895 --"
+            ls src/drivers/misc/mediatek/emi/mt6895 2>/dev/null
+            echo "-- emi Kconfig 符号 --"
+            grep -rnE "^config MTK_EMI|^config MTK_EMI_MPU" src/drivers/misc/mediatek/*/Kconfig 2>/dev/null
 
-          echo "" >> "$OUT"
-          echo "########## 4. 谁引用这些符号（判断是否必须） ##########" >> "$OUT"
-          grep -rn --include=*.c "mtk_iova_map\b\|mtk_emidbg_dump\|peri_tf_analyse\|report_custom_iommu_fault" src/drivers | head -20 >> "$OUT"
+            echo ""
+            echo "########## 5. 这些符号在哪个 .c 里被引用（判断是否绕不开） ##########"
+            grep -rnE --include=*.c "mtk_iova_map\(|mtk_emidbg_dump\(|peri_tf_analyse\(|report_custom_iommu_fault\(|mtk_iommu_pm_trace\(" src/drivers 2>/dev/null | head -25
 
-          echo "" >> "$OUT"
-          echo "########## 5. UFS 是否强依赖 IOMMU ##########" >> "$OUT"
-          grep -nE "iommu|IOMMU" src/drivers/ufs/host/ufs-mediatek.c 2>/dev/null | head -20 >> "$OUT"
-          echo "-- ufs-mediatek 里 dma/iommu 相关 Kconfig --" >> "$OUT"
-          grep -nE "MTK_IOMMU|iommu" src/drivers/ufs/host/Kconfig 2>/dev/null >> "$OUT"
+            echo ""
+            echo "########## 6. UFS 与 IOMMU 的关系 ##########"
+            grep -nE "iommu|IOMMU|of_dma_configure" src/drivers/ufs/host/ufs-mediatek.c 2>/dev/null | head -20
+            echo "-- ufs host Kconfig --"
+            grep -nE "MTK_IOMMU|depends" src/drivers/ufs/host/Kconfig 2>/dev/null | head -20
 
-          echo "" >> "$OUT"
-          echo "########## 6. DRM_MEDIATEK 编译依赖 ##########" >> "$OUT"
-          grep -nE "config DRM_MEDIATEK$|config DRM_MEDIATEK\b" -A 20 src/drivers/gpu/drm/mediatek/Kconfig >> "$OUT" 2>/dev/null
-          echo "-- mtk_drm_drv.c 是否引用 iommu --" >> "$OUT"
-          grep -nE "mtk_iommu|iommu_" src/drivers/gpu/drm/mediatek/mtk_drm_drv.c 2>/dev/null | head -15 >> "$OUT"
+            echo ""
+            echo "########## 7. DRM_MEDIATEK Kconfig 与 iommu 依赖 ##########"
+            grep -nE -A 25 "^config DRM_MEDIATEK$" src/drivers/gpu/drm/mediatek/Kconfig 2>/dev/null
+            echo "-- mtk_drm_drv.c 里的 iommu 引用 --"
+            grep -nE "mtk_iommu|iommu_get|iommu_map|IOMMU" src/drivers/gpu/drm/mediatek/mtk_drm_drv.c 2>/dev/null | head -20
 
+            echo ""
+            echo "########## 8. 面板驱动当前 of_match 是否等于实机 dtbo ##########"
+            grep -nE "nt36672c|PD2314|of_device_id" src/drivers/gpu/drm/panel/panel-novatek-nt36672e.c 2>/dev/null | head -20
+          } > "$OUT" 2>&1
           wc -l "$OUT"
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: probe
           path: probe.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7

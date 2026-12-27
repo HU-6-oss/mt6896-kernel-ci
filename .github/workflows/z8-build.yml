@@ -1,13 +1,9 @@
 name: z8-build
 
+# 只手动触发：configs/patches 的改动交给 z8-fast 去跑（20 分钟出内核），
+# 这里保留完整构建（含 vendor 模块 / vendor_dlkm），需要时才手动点。
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/z8-build.yml"
-      - "configs/**"
-      - "patches/**"
 
 permissions:
   contents: read
