@@ -210,3 +210,23 @@ for i,l in enumerate(open('patches/xxx.patch',encoding='utf-8'),1):
 **规则**：凡是需要写反斜杠（`\n`、`\t`、`%pOF` 之外的转义）到文件里，一律用
 `write_file` 直写；若必须用 shell，则改用 python 的 `chr(92)+'n'` 或从文件读入模板，
 不要再叠加转义层。
+
+### 7.2 expdb 全量 dump 的留存策略（每次 128 MB，很占盘）
+
+一份 dump 里最多只有 7 份副本，**后一次的 dump 通常是前一次的超集**。所以不要每轮都留一份。
+判据不是文件时间，而是"它里面的 build-id 集合是否已被别处覆盖"：
+
+```python
+# 对每份 dump 取 build-id 集合，求并集，再看保留哪几份能覆盖全部 id
+ids = {f: {build_id(c) for c in copies(f)} for f in dumps}
+allids = set().union(*ids.values())
+covered = set().union(*[ids[k] for k in keep])
+assert allids <= covered          # 只有成立时才允许删
+```
+
+实测（2026-12-27）：17 份共 **2176 MB**，去重后全库只有 **12 个不同 build-id**；
+保留 `full_loglevel` + `full_clean` + `full_after_xagr` 三份即覆盖全部 12 个，
+其余 14 份都是严格子集，删除后 **2259 MB → 467 MB**。
+
+**注意**：`full_after_xagr.bin` 是 §4 证据表里点名的文件（带 sha256），不要删；
+删任何 dump 之前先跑上面的覆盖性断言。
