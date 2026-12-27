@@ -161,3 +161,17 @@ fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，�
 
 **这张表怎么用**：以后再遇到"某设备一行日志都没有"，先照这个格式把它的 `clocks`/`resets`/`power-domains`/`*-supply` 逐项解析出 provider，
 再核对 provider 的驱动符号是不是 `=y`。**不必先去怀疑 probe 里的代码逻辑**——被 fw_devlink 挡住时根本进不到那里。
+
+### 8.1 补充核对（同一轮完成，避免以后重复查）
+
+| 问题 | 查法 | 结论 |
+|---|---|---|
+| 原厂为什么用 `=m` 也没事？ | `adb shell ls /sys/bus/platform/drivers/mtk-scpsys-mt6895/` → `module -> ../../../../module/mtk_scpsys_mt6895`，且 `1c001000.power-controller` 已绑定 | 原厂是**靠 userspace 加载模块**把它拉起来的；我们这套 7.3 启动路径没有那个加载器，所以 `=m` 等于永不加载。这条实机观察是整条因果链的直接印证 |
+| `mt6895-mminfra_config` 被 `clk-mt6895-mmsys.c` 与 `clk-mt6895-mminfra.c` 同时声明，会抢节点吗？ | 对比两份文件的时钟表 | **不会**。两份都是同样 4 个 gate：`GCE_D(0) / GCE_M(1) / SMI(2) / GCE_26M(3)`，DT 用 `<0x6 0x2>` 即 index 2 = `mminfra_smi`，谁先绑上结果一致 |
+| UFS 有没有独立的 PHY 节点？ | 在整份 vendor DTS 里搜 `ufs-phy` / `ufsphy` | **零命中**，PHY 内嵌在 `ufshci@112b0000` 里，不存在第二个 provider；依赖面因此是闭合的 |
+| scpsys 的 17 个 provider 分别归哪个驱动文件？ | 拉取各 `clk-mt6895-*.c` 的 compatible 列表比对 | `clk-mt6895.c`→topckgen；`-cam.c`→cam_main_r1a + camsys_*（8）；`-img.c`→imgsys_main；`-mmsys.c`→mmsys0/1 + mminfra_config；`-mdpsys.c`→mdpsys/mdpsys1；`-vcodec.c`→vdec_{soc_,}gcon_base。合计 **17/17 全覆盖** |
+| 改 `=y` 会不会撞上 0004 那次的不存在符号？ | 逐个 grep `mtk_clk_simple_remove` | 只有 `clk-mt6895-mminfra.c` 引用（0004 已处理），cam/mmsys/img/mdpsys/vcodec **均为 0**，不会链接失败 |
+| 我们追加的 `=y` 会不会被覆盖或降级？ | 读 CI 的 `merge_config.sh` 调用顺序与各符号的 Kconfig 依赖 | `z8_minimal.config` 排在**最后**，同名取最后值；5 个符号都只 `depends on COMMON_CLK_MT6895`（已是 `=y`），不会被降级 |
+
+**判据工具**：`tools/xagr_verdict.py <dump>` 直接按三级判据给 PASS/FAIL，并带反证位
+（`drv=NONE`、`Failed to mount required partitions early` 等），避免"没有日志"被误读成"失败"或"没跑到"。
