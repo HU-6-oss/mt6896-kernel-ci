@@ -24,6 +24,9 @@
 | 8 | `52104508781`（构建） | 12:00 | config: `DM_LINEAR/DM_ZERO`（上一轮） | 预判 super 需要 dm-linear | 实测：`CONFIG_DM_LINEAR` **不存在**（该树 dm-linear.o 无条件编进 dm-mod）；MT6368 仍是 `=m`（`depends on MFD_MTK_SPMI_PMIC=m`） | ⚠️ 无效项已识别 |
 | 9 | （实测） | 12:03 | — | 用 #8 的镜像 `fastboot boot` | UFS **仍 deferred**；XAGR 显示 `spmi-mtk 1c804000.spmi: [PMIF]:failed to get clock: -2` | ❌ regulator 只是下游症状 |
 | 10 | `a2ceaabd` | 12:06 | patch `0002-spmi-optional-vlp-clocks.patch`：`of_clk_get_by_name` 失败改为 warn+跳过并压缩数组；工作流改为遍历 `patches/0*.patch` | #9 的 `-2`：这棵树**没有 mt6895 的 `vlp_cksys` 时钟 provider**（只有 `clk-mt8196-vlpckgen.c`），而 vivo 5.10 DT 的 `spmi@1c804000` 把三个 `vlp_*_clk_mux` 指向 `syscon@1c013000`（`mediatek,mt6895-vlp_cksys`） | 构建中（`52105941803`）；判据=不再有 `failed to get clock: -2`、`VUFS12` 出现、`/dev/block` 出现 | ⏳ |
+| 11 | `11dd8229` | 12:20 | config: `MFD_MTK_SPMI_PMIC=y` | `mt6363` 从未实例化（MFD 是 =m） | XAGR `#9`：`mt6363-auxadc/-efuse/-consys/-mt6895-regulator` 全部出现；UFS 等待对象从 `VUFS12` 变为 `112bc000.syscon` | ✅ 成立 |
+| 12 | `75c4da10` | 12:32 | config: `COMMON_CLK_MT6895_PERI=y` | `syscon@112bc000` 的驱动就是 `clk-mt6895-peri.c`（`.compatible="mediatek,mt6895-ufs_pdn_cfg"`），=m 时节点无人绑定 | XAGR `#10`：`112bc000/112b8000 syscon init begin/end` 均成功；UFS 首次真正 probe，但 `failed with error -110`(ETIMEDOUT) | ✅ 成立（卡点前移） |
+| 13 | `a7bb2b96` | 12:41 | config: `MTK_SCPSYS=y`（`MTK_SCPSYS_PM_DOMAINS=y`） | ufshci 有 `power-domains = <&scpsys 2>` | XAGR `#11`：SCPSYS 自身 defer —— `Subsys clk get fail -517` / `mm_infra: subsys clk unavailable`（`clk-mt6895-mminfra.c` 不在 Makefile 里，该 provider 本树不存在）；UFS 仍 `-110` | ⚠️ 未解决 |
 
 ---
 
@@ -37,6 +40,7 @@
 | “KASLR 重定位撞保留块” | 日志 `Kernel Offset: 0x1ddd400000`，KASLR 正常工作 | — |
 | “40 秒是 TOPRGU 硬件看门狗” | XAGR 日志结尾 `Kernel panic - not syncing: Attempted to kill init` + `Rebooting in 15 seconds..` | 计时吻合 ≠ 因果成立 |
 | “这次走了全量重编 / 缓存失效” | `52103120332` 分步耗时：恢复缓存 18 s（`out` = **2.2 G**）、编译 `Image.gz` **仅 23 s**（`52101001279` 为 48 s）；慢的是“释放磁盘 197 s + 取树 104 s”与排队 | 看**分步耗时**而非总时长；`cache-hit=false` 只代表精确 key 未命中，前缀 restore-keys 仍能恢复（`du -sh out` 才是证据） |
+| “`spmi-mtk-pmif.c` 是生效的 SPMI 驱动，补它就能修 SPMI 时钟” | 打补丁后我加的 `clock %s unavailable` **出现 0 次**；真正的消息 `[PMIF]:failed to get clock: -2` 来自 `spmi-mtk-pmif-core.c`，且是 `dev_notice`（不致命），`spmi spmi-0:` 本来就注册成功 | 判据必须是“日志里出现我预期的行”；没有就是没生效 |
 | “`CONFIG_DM_LINEAR` 缺失导致 super 挂不上” | `drivers/md/Makefile`：`dm-mod-y += … dm-linear.o`，dm-linear **无条件**编进 dm-mod；该树根本没有 `CONFIG_DM_LINEAR` 符号，我写的那行被 kconfig 静默丢弃 | 加配置前先在树里确认符号存在（`grep -n "config X" */Kconfig`），否则等于往空处写 |
 
 ---
