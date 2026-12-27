@@ -52,6 +52,7 @@
 | "#13 那一版 UFS 仍报 `-110` 超时" | `#11` 全文 1042 行里 `grep -c -- "-110"` = **0**、`ufshcd` = **0**；`-110` 只出现在 `#10`（`ufshcd=3`） | **换一个构建就必须把"上一份的观测"清零重测**；把旧结论顺延到新构建号上，会凭空造出一条因果 |
 | "`loglevel=4` 能给 UFS 细节腾出环空间" | 构建 `#12` 的 `total` 由 54311 **升到** 54546 | `loglevel` 只影响 console 打印级别，`printk` 环形缓冲依旧全量记录——要减环内行数只能减少 `printk` 调用本身 |
 | "撤回补丁后重新构建就等于补丁已消失" | `#17` feat[**110**] 里被撤回的 scpsys 补丁文本仍在；`#18` 换精确缓存 key 后才消失 | 增量构建 + 源码 mtime 被压到 2020 ⇒ `make` 不重编。**判据只能是"日志里有没有该补丁独有字符串"**，不是"我撤回了没有" |
+| "内核打印的 `#N` 可以当构建身份" | `tools/xagr_copies.py` 实测同一份 dump 里 7 份副本的 `#N` 是 `#12`~`#18`，但 `#N` 只是 localversion 自增；同一 dump 里每份副本的 **build-id**（panic 行末尾 40 位十六进制）各不相同，只有它唯一 | 认副本必须用 **build-id**；`#N` 只能当弱提示，特征位只能判断"带了哪些补丁"，都不能判断"是不是这一版" |
 
 ---
 
@@ -132,7 +133,7 @@ python tools/xagr_parse.py expdb/full.bin
 | 读分区 | `tools/expdb_pull.py`（LK 原始协议，需 `Z8_SN=<序列号>`，2~28 MB/s） | 官方 fastboot CLI 的 `fetch` 被 `max-fetch-size` 预检堵死，**不可用** |
 | 读多少 | **整个 expdb**：`--offset 0 --len 0x8000000` | 只读尾部会漏掉旧副本，得出"日志没了"的错误结论 |
 | 内核早期日志 | XAGR 环（`CONFIG_XAGA_MARKER_WRITER=y`，DRAM `0x7ffbf000`，正文环 @`+0x2000` 长 `0xE000`，头为 `u32 magic "XAGR"/cursor/total`） | 它扛复位，由 LK `PL_LOG_STORE` 写回 expdb；`pstore` 本身塞不下 |
-| 选副本 | 先 `tools/xagr_parse.py <dump> --list`，按**特征位**判定 | expdb 长期保留 7 份以上历史副本；构建号 `#N` 会因缓存复用而回退或重复，**绝不能按文件偏移或 `#N` 大小选** |
+| 选副本 | 先 `python tools/xagr_copies.py <dump>`：它按副本列出 **build-id**（panic 行末尾那串 40 位十六进制，如 `id=bfdceac06af9a334`），build-id 是镜像自身内容哈希，每次构建都不同，是唯一能判定"这份到底是不是本次构建"的标识 | expdb 长期保留 7 份以上历史副本；内核打印的 `7.3.0-z8+ #N` 里的 `#N` 只是 localversion 自增，会回退或重复，**不能当身份用**；`--list` 的特征位只能判断"带了哪些补丁"，不能判断"是不是这一版" |
 | 提环 | `--off <偏移>` 导出指定副本，`--grep` 过滤 | — |
 | 下载产物 | `tools/par_fetch.py`（32 路并行 ~533 KB/s，自带 sha256） | 单流仅 20~34 KB/s；`gh run download` 在 Windows 上会卡死；`github.com` 直链不通，只有 `api.github.com` 可用 |
 | 重置基线 | 用原厂 `z8-dump/boot.img` `fastboot boot` 进一次系统 | `PL_LOG_STORE` 连续约 10 次未进系统会**暂停写 expdb**，必须靠这次进系统恢复 |
