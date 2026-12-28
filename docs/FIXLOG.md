@@ -356,3 +356,53 @@ python tools/xagr_copies.py <out>.bin
 **没有余量可扩**。一次启动实测写出 157087 字节，是环容量的 2.7 倍，所以早期日志必然丢。
 要保住早期内容只能减少日志量（例如在 writer 里过滤 `init:`/`libprocessgroup:` 刷屏行），
 加环这条路是不通的。
+
+
+---
+
+## 12. 里程碑：init 挂上 super/system 并继续 Android 启动（2026-12-28 实测）
+
+**判据（`tools/xagr_verdict.py` 输出，三级全过）**
+
+```
+① 电源域: XAGA-SCPSYS: registered 40 power domains
+          XAGA-LINK scpsys: dev=1c001000.power-controller drv=mtk-scpsys-mt6895
+② UFS:    XAGA-LINK ufshci: dev=112b0000.ufshci drv=ufshcd-mtk
+          scsi host0
+③ 分区:   /dev/block 出现，init: Running vmount verify partition
+==> 三级全过
+```
+
+**关键日志（expdb/full_fnb3.bin，XAGR @0x7E76000，total=77930）**
+
+```
+erofs (device dm-0/dm-1/dm-10/dm-11/dm-12/dm-13/dm-14): mounted with root inode
+EXT4-fs (sdc15): mounted filesystem bdb22af4-… r/w
+init: Running vmount verify partitions start
+init: [libfs_avb] AVB VERSION1
+vold: Vold 3.0 (the awakening) firing up
+recovery: Starting recovery  → 出现 0 次
+```
+
+即：`super` 的动态分区被 liblp 映射成 dm、9 个逻辑分区 erofs 挂载成功、userdata 以 EXT4 r/w 挂上、
+AVB/dm-verity 校验跑通、vold 起来。**"init 找不到分区就 panic" 的阶段彻底结束。**
+
+**怎么从 recovery 循环跳出来的**：`misc` 里原本躺着
+`boot-recovery` + `recovery --wipe_data --reason=fs_mgr_mount_all|others|0_0_0`（备份 `expdb/misc_now.bin`，
+sha256 `e9e3778a…`）。`force_normal_boot=1` 绕不过它（它只影响按 bootreason 判定的那条路）。
+经用户授权 `fastboot erase misc` 后（回读前 4 KB 全零），下一次启动才走到正常路径。
+
+**新的边界（不是内核问题）**：正常启动最后停在
+
+```
+vdc: Command: cryptfs mountFstab /dev/block/by-name/userdata /data false  Failed: Status(-8, EX_SERVICE_SPECIFIC)
+reboot: Restarting system with command 'recovery'
+```
+
+`/data` 的 FBE 挂载失败，init 自己 `reboot recovery`。内核侧该有的全在：
+`DM_DEFAULT_KEY` / `DM_CRYPT` / `FS_ENCRYPTION` / `FS_ENCRYPTION_INLINE_CRYPT` /
+`BLK_INLINE_ENCRYPTION` / `SCSI_UFS_CRYPTO` / `CRYPTO_XTS` / `KEYS` 全部 `=y`。
+缺的是 keymaster/keymint（Trustonic TEE HAL）——属于 vendor 模块，与 FIXLOG §10.3 的结论一致。
+
+**取证规则的修正**：`fastboot boot` 之后**无论 panic 还是卡死，都不会写 pllog/XAGR**；
+只有上电（preloader）才会。实测：连续两次 boot 后 dump 的时间戳上限与 recovery 次数完全不变。
