@@ -20,6 +20,12 @@
 
 GitHub 单文件硬上限 100 MB，以下都是 96–216 MB，只能挂 Release asset。**sha256 见 `data/manifest-sha256.txt`**。
 
+> **上传状态（2026-12-28）**：Release [`assets-20261228`](https://github.com/MengWanYu/mt6896-kernel-ci/releases/tag/assets-20261228) 已收
+> `vendor_boot.img`、`boot.img`、`fnb3.bin`（+ `md1img.img`、`vendor_dlkm.img` 排队中）。
+> 校验方式：GitHub 服务端算出的 `digest` 与本地 sha256 **逐字节一致** ——
+> `vendor_boot.img` `17f41d8b…1c7dd972`、`boot.img` `f95cff00…77d2bd22`、`fnb3.bin` `93102d5a…f013572e`。
+> 核对命令：`gh api repos/MengWanYu/mt6896-kernel-ci/releases/tags/assets-20261228 --jq '.assets[] | "\(.name) \(.digest)"'`
+
 | 文件 | 大小 | sha256(前16) | 可重生成？ |
 |---|---|---|---|
 | `z8-dump/vendor_boot.img` | 128.0 MB | `17f41d8b…` | ❌ 只能从设备重 dump（**含整个 recovery 根**，最关键） |
