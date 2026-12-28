@@ -35,6 +35,10 @@ jobs:
           sudo apt-get install -y -qq bc bison flex libssl-dev libelf-dev cpio \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu lz4 zstd kmod rsync \
             libdw-dev dwarves clang-18 lld-18 llvm-18 patch
+          # ccache 不在 runner 镜像里（实测 "ccache 不可用，退回普通编译"），必须自己装。
+          # 这里失败不致命：后面的步骤会检测 command -v ccache 并自动退回普通编译。
+          sudo apt-get install -y -qq ccache || echo "!! ccache 安装失败，将退回普通编译"
+          ccache --version | head -1 || true
           df -h /
 
       # 合并步骤：删除无用工具链(原 121~197s) 与 clone 树(原 101~104s) 互不依赖 -> 并行
