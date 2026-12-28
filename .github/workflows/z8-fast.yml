@@ -53,7 +53,10 @@ jobs:
           URL=https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3
           # 钉住 tree sha：上游分支随时可能前进，若按分支 clone，同一个 commit 会编出不同产物，
           # 历史构建就无法复现。要升级树，改 configs/tree.txt 并单独提交，让 diff 可见。
-          WANT=$(tr -d '[:space:]' < ../configs/tree.txt)
+          # 本步骤 cwd 是仓库根（不是 src/），所以用 GITHUB_WORKSPACE 绝对路径，避免多一层 ../
+          TREE_FILE="${GITHUB_WORKSPACE:-.}/configs/tree.txt"
+          [ -f "$TREE_FILE" ] || { echo "!! 找不到 $TREE_FILE"; exit 1; }
+          WANT=$(tr -d '[:space:]' < "$TREE_FILE")
           [ -n "$WANT" ] || { echo "!! configs/tree.txt 为空"; exit 1; }
           echo "钉住的 tree sha = $WANT"
           for i in 1 2 3 4; do
