@@ -123,6 +123,29 @@ def main():
     finally:
         os.unlink(path)
 
+    print("== 6) telemetry：位图与事件环解码 ==")
+    import xagr_telemetry as tm
+    buf = bytearray(build_dump(None, total=0, cursor=0))
+    # magic/ver/seq/uts
+    struct.pack_into("<I", buf, HEAD_OFF + tm.OFF_TM_MAGIC, tm.TM_MAGIC)
+    struct.pack_into("<I", buf, HEAD_OFF + tm.OFF_TM_VER, 1)
+    struct.pack_into("<I", buf, HEAD_OFF + tm.OFF_TM_SEQ, 7)
+    uts = b"7.3.0-z8+"
+    buf[HEAD_OFF + tm.OFF_TM_UTS: HEAD_OFF + tm.OFF_TM_UTS + len(uts)] = uts
+    # 里程碑：置 bit0(KERNEL_LATE) 与 bit3(UFS_SCSI)
+    bit0_3 = (1 << 0) | (1 << 3)
+    struct.pack_into("<II", buf, HEAD_OFF + tm.OFF_MILE_LO, bit0_3, 0)
+    # 两条事件
+    struct.pack_into("<I", buf, HEAD_OFF + tm.OFF_EV_HEAD, 2)
+    struct.pack_into("<IIII", buf, HEAD_OFF + tm.OFF_EV + 0 * tm.EV_SZ, 0x11, 0x22, 0, 0)
+    struct.pack_into("<IIII", buf, HEAD_OFF + tm.OFF_EV + 1 * tm.EV_SZ, 0x33, 0x44, 1, 0)
+    dec = tm.decode(bytes(buf), HEAD_OFF)
+    check("telemetry ver", dec["ver"], 1)
+    check("telemetry boot_seq", dec["seq"], 7)
+    check("telemetry uts", dec["uts"], "7.3.0-z8+")
+    check("telemetry bits", dec["bits"], bit0_3)
+    check("telemetry events", dec["events"], [(0x11, 0x22, 0), (0x33, 0x44, 1)])
+
     print()
     if failures:
         print("!! %d 个用例未通过: %s" % (len(failures), ", ".join(failures)))

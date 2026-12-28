@@ -1,0 +1,188 @@
+From: z8-bringup <ci@local>
+Subject: [PATCH] xaga-marker-writer: add an out-of-ring telemetry block (milestones + events)
+
+The XAGR text ring is 0xE000 (56 KB) and one boot writes >150 KB, so it always
+wraps and the early lines are lost. Worse, "the line is not in the log" cannot
+be told apart from "that never happened", which has already produced three wrong
+conclusions in this project.
+
+The writer's own header area (0x0000-0x1FFF, before the text ring at 0x2000) is
+almost entirely unused and is NOT overwritten by the text ring. Put the facts
+that must survive there:
+
+    0x0040 u32  magic "XAGT"
+    0x0044 u32  ver
+    0x0048 u32  boot_seq     incremented on every arm (persists across boots)
+    0x0050 char uts[64]      UTS_RELEASE, so a dump names its own kernel
+    0x00A0 u32  mile_lo      milestone bitmap bits 0-31
+    0x00A4 u32  mile_hi      bits 32-63
+    0x00B8 u32  ev_head      monotonic event write pointer
+    0x00C0 16 x {u32 code; u32 arg; u32 seq; u32 pad}
+
+Offline readers then assert on bits instead of grepping text: a 0 bit is proof
+that something did not happen, a missing line is not.
+---
+ drivers/misc/xaga-marker-writer.c | 106 ++++++++++++++++++++++++++++++++++++++
+ include/linux/xaga_marker.h       |   5 ++
+ 2 files changed, 111 insertions(+)
+
+diff --git a/drivers/misc/xaga-marker-writer.c b/drivers/misc/xaga-marker-writer.c
+index c812d95..941cb6f 100644
+--- a/drivers/misc/xaga-marker-writer.c
++++ b/drivers/misc/xaga-marker-writer.c
+@@ -40,6 +40,9 @@
+ #include <linux/notifier.h>
+ #include <linux/printk.h>
+ #include <linux/xaga_marker.h>
++#include <linux/utsname.h>
++#include <linux/string.h>
++#include <linux/bitops.h>
+ 
+ #include <asm/cacheflush.h>
+ 
+@@ -55,6 +58,107 @@ static void __iomem *xaga_mr_base;
+ static bool xaga_early_map;	/* still using the early_ioremap fixmap slot */
+ static bool xaga_direct_map;	/* using the direct map (needs cache clean) */
+ 
++/*
++ * 环外遥测块（telemetry）：XAGR 头里 0x0000-0x1FFF 是本文件自己用的头部，
++ * 文本环从 0x2000 开始。文本环只有 0xE000，一次启动写 150 KB+ 就会被覆盖；
++ * 而这块头部不会被文本覆盖，所以把"必须活下来"的信息放这里：
++ *
++ *   0x0040 u32 magic "XAGT"
++ *   0x0044 u32 ver
++ *   0x0048 u32 boot_seq      每次 arm +1（跨启动保留）
++ *   0x0050 char uts[64]      UTS_RELEASE，用于认出这是哪一版内核
++ *   0x00A0 u32 mile_lo       里程碑位图 bit0-31
++ *   0x00A4 u32 mile_hi       里程碑位图 bit32-63
++ *   0x00B8 u32 ev_head       事件环写指针（单调递增）
++ *   0x00C0 16 × { u32 code; u32 arg; u32 pad; u32 pad; } 事件环
++ *
++ * 目的：判据从"grep 文本"变成"读位图"。文本里"没有某行"既可能是没发生、
++ * 也可能是被覆盖；位图里的 0 才是明确的"没发生"。
++ */
++#define XAGA_TM_MAGIC_OFF	0x0040U
++#define XAGA_TM_VER_OFF		0x0044U
++#define XAGA_TM_SEQ_OFF		0x0048U
++#define XAGA_TM_UTS_OFF		0x0050U
++#define XAGA_TM_UTS_LEN		64U
++#define XAGA_TM_MILE_LO_OFF	0x00A0U
++#define XAGA_TM_MILE_HI_OFF	0x00A4U
++#define XAGA_TM_HEAD_OFF	0x00B8U
++#define XAGA_TM_EV_OFF		0x00C0U
++#define XAGA_TM_EV_CNT		16U
++#define XAGA_TM_EV_SZ		16U
++#define XAGA_TM_MAGIC		0x54474158UL	/* "XAGT" */
++#define XAGA_TM_VER		1U
++
++/* 里程碑位：谁发生了什么，一目了然；未发生的位保持 0 */
++#define XAGA_MIL_KERNEL_LATE	0	/* core_initcall 走完 */
++#define XAGA_MIL_SCPSYS		1	/* power-controller 已注册 genpd */
++#define XAGA_MIL_UFS_PROBE	2	/* ufs-mediatek 进入 probe */
++#define XAGA_MIL_UFS_SCSI	3	/* scsi host 注册成功 */
++#define XAGA_MIL_DM		4	/* 出现 device-mapper 逻辑分区 */
++#define XAGA_MIL_EROFS		5	/* erofs 挂载成功 */
++#define XAGA_MIL_VOLD		6	/* vold 起来 */
++#define XAGA_MIL_DATA		7	/* /data 挂载成功 */
++#define XAGA_MIL_ADBD		8	/* adbd 起来 */
++
++static void xaga_tm_init(void)
++{
++	u32 seq;
++	int i;
++	const char *rel = init_uts_ns.name.release;
++
++	if (!xaga_mr_base)
++		return;
++
++	/* boot_seq 跨启动保留：只有 magic 已经是我们写的才继续累加 */
++	seq = readl(xaga_mr_base + XAGA_TM_SEQ_OFF);
++	if (readl(xaga_mr_base + XAGA_TM_MAGIC_OFF) != XAGA_TM_MAGIC)
++		seq = 0;
++
++	writel(XAGA_TM_MAGIC, xaga_mr_base + XAGA_TM_MAGIC_OFF);
++	writel(XAGA_TM_VER, xaga_mr_base + XAGA_TM_VER_OFF);
++	writel(seq + 1, xaga_mr_base + XAGA_TM_SEQ_OFF);
++	writel(0, xaga_mr_base + XAGA_TM_MILE_LO_OFF);
++	writel(0, xaga_mr_base + XAGA_TM_MILE_HI_OFF);
++	writel(0, xaga_mr_base + XAGA_TM_HEAD_OFF);
++
++	for (i = 0; i < XAGA_TM_UTS_LEN; i++) {
++		char c = 0;
++
++		if (rel && rel[i])
++			c = rel[i];
++		writeb(c, xaga_mr_base + XAGA_TM_UTS_OFF + i);
++		if (!c)
++			break;
++	}
++}
++
++void xaga_marker_milestone(u32 bit)
++{
++	u32 off = (bit < 32) ? XAGA_TM_MILE_LO_OFF : XAGA_TM_MILE_HI_OFF;
++
++	if (!xaga_mr_base)
++		return;
++	bit &= 31;
++	writel(readl(xaga_mr_base + off) | BIT(bit), xaga_mr_base + off);
++}
++EXPORT_SYMBOL_GPL(xaga_marker_milestone);
++
++void xaga_marker_event(u32 code, u32 arg)
++{
++	u32 head, base;
++
++	if (!xaga_mr_base)
++		return;
++	head = readl(xaga_mr_base + XAGA_TM_HEAD_OFF);
++	base = XAGA_TM_EV_OFF + (head % XAGA_TM_EV_CNT) * XAGA_TM_EV_SZ;
++	writel(code, xaga_mr_base + base);
++	writel(arg, xaga_mr_base + base + 4);
++	writel(head, xaga_mr_base + base + 8);
++	writel(0, xaga_mr_base + base + 12);
++	writel(head + 1, xaga_mr_base + XAGA_TM_HEAD_OFF);
++}
++EXPORT_SYMBOL_GPL(xaga_marker_event);
++
+ static void xaga_marker_ring_write(const char *buf, int n)
+ {
+ 	void __iomem *ring;
+@@ -154,6 +258,7 @@ void __init xaga_marker_early_init(void)
+ 	writel(0, xaga_mr_base + 0x0004);
+ 	writel(0, xaga_mr_base + 0x0008);
+ 	writel(0, xaga_mr_base + 0x1000);
++	xaga_tm_init();
+ 	pr_info("xaga-marker-writer: XAGR ring armed at 0x%08lx\n",
+ 		XAGA_MRDUMP_PA);
+ 	xaga_marker_stage(1);
+@@ -206,6 +311,7 @@ static int __init xaga_marker_w_late_init(void)
+ 	}
+ 	xaga_marker_put("marker writer built-in init\n");
+ 	register_module_notifier(&xaga_marker_nb);
++	xaga_marker_milestone(XAGA_MIL_KERNEL_LATE);
+ 	return 0;
+ }
+ core_initcall(xaga_marker_w_late_init);
+diff --git a/include/linux/xaga_marker.h b/include/linux/xaga_marker.h
+index aa81f23..2b6b6a1 100644
+--- a/include/linux/xaga_marker.h
++++ b/include/linux/xaga_marker.h
+@@ -10,10 +10,15 @@ void xaga_marker_early_init(void);
+ void xaga_marker_stage(u32 stage);
+ void xaga_marker_early_printk(const char *fmt, va_list args);
+ void xaga_marker_put(const char *fmt, ...) __printf(1, 2);
++/* 环外遥测：里程碑位图与事件环，见 drivers/misc/xaga-marker-writer.c */
++void xaga_marker_milestone(u32 bit);
++void xaga_marker_event(u32 code, u32 arg);
+ #else
+ static inline void xaga_marker_early_init(void) { }
+ static inline void xaga_marker_stage(u32 stage) { }
+ static inline void xaga_marker_early_printk(const char *fmt, va_list args) { }
++static inline void xaga_marker_milestone(u32 bit) { }
++static inline void xaga_marker_event(u32 code, u32 arg) { }
+ #endif
+ 
+ #endif /* _LINUX_XAGA_MARKER_H */
+-- 
+2.43.0
