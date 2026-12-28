@@ -10,6 +10,24 @@
 
 ---
 
+## 目录
+
+| 节 | 内容 | 状态 |
+|---|---|---|
+| [§1](#1-变更台账按时间顺序) | 变更台账（每轮改动/证据/验证/结论） | 现行 |
+| [§2](#2-已推翻我在此阶段的错误结论附推翻证据) | 已推翻的结论（不删，附推翻证据） | 现行 |
+| [§3](#3-历史快照-2026-12-27当时的病灶判断) | 当时的病灶判断 | **历史快照，已被 §12 取代** |
+| [§4](#4-历史快照证据文件sha256) | 证据文件 sha256 | 历史快照 |
+| [§5](#5-复现命令无需依赖本会话上下文) | 复现命令 | 现行 |
+| [§6](#6-历史快照已过期当时的待办) | 当时的待办 | **历史快照，已过期** |
+| §7 / §7.2 / §7.3 / §7.4 | 取证链路、dump 留存、刷前预检、上机时序实测 | 现行 |
+| §8 / §8.1 | ufshci 依赖图与补充核对 | 现行 |
+| §9 | 生成代码的转义坑 | 现行 |
+| §10 | 构建加速（ccache，不放宽 out/） | 现行 |
+| §11 | 取证前提：环形日志只在掉电后搬运 | 现行 |
+| §12 | **里程碑：init 挂上 super/system 并继续 Android 启动** | 现行 |
+| §13 | 记录约束与构建守卫 | 现行 |
+
 ## 1. 变更台账（按时间顺序）
 
 | # | 提交 | 时间(UTC) | 改动 | 证据来源 | 验证结果 | 结论 |
@@ -58,7 +76,9 @@
 
 ---
 
-## 3. 当前真病灶（截至 #5 提交）
+## 3. 【历史快照 2026-12-27】当时的病灶判断
+
+> **已过期**：当时认为"ufshci 因 regulator 永远 defer"，该结论已在 §12 被取代——UFS 现已被打通。保留原文仅为追溯当时的推理路径。
 
 XAGR 日志（`expdb/full_after_xagr.bin`）原文摘录：
 
@@ -83,7 +103,9 @@ Rebooting in 15 seconds..
 
 ---
 
-## 4. 证据文件（sha256，可独立复核）
+## 4. 【历史快照】证据文件（sha256）
+
+> **注意**：表中多数 `build-outN/` 产物已在后续轮次清理，只保留能被 §12 引用的那几份。
 
 | 文件 | 大小 | sha256（前 16） | 说明 |
 |---|---|---|---|
@@ -118,7 +140,9 @@ python tools/xagr_parse.py expdb/full.bin
 
 ---
 
-## 6. 待办
+## 6. 【历史快照，已过期】当时的待办
+
+> 当前状态见 §12。
 
 1. 等 `52122977556`（patch `0005`，commit `d90901fb`）构建完成 → 同一套取证流程 → 判据：`Failed to locate of_node` 消失 → `ufshcd` 出现 → `/dev/block` / init 分区出现。
 2. 若 regulator 仍注册不上：退路是让 `ufshcd-pltfrm` 把 `vcc`/`vccq` 当可选（LK 交权时这些轨已上电），或改 MFD cell 的匹配方式。
@@ -141,6 +165,68 @@ python tools/xagr_parse.py expdb/full.bin
 | 重置基线 | 用原厂 `z8-dump/boot.img` `fastboot boot` 进一次系统 | `PL_LOG_STORE` 连续约 10 次未进系统会**暂停写 expdb**，必须靠这次进系统恢复 |
 
 **每轮验证三件套**：①期待的新字符串出现了吗 ②构建号是多少 ③XAGR 头 `total` 变了吗（变了才说明日志内容真的换了）。
+
+---
+
+### 7.2 expdb 全量 dump 的留存策略（每次 128 MB，很占盘）
+
+一份 dump 里最多只有 7 份副本，**后一次的 dump 通常是前一次的超集**。所以不要每轮都留一份。
+判据不是文件时间，而是"它里面的 build-id 集合是否已被别处覆盖"：
+
+```python
+# 对每份 dump 取 build-id 集合，求并集，再看保留哪几份能覆盖全部 id
+ids = {f: {build_id(c) for c in copies(f)} for f in dumps}
+allids = set().union(*ids.values())
+covered = set().union(*[ids[k] for k in keep])
+assert allids <= covered          # 只有成立时才允许删
+```
+
+实测（2026-12-27）：17 份共 **2176 MB**，去重后全库只有 **12 个不同 build-id**；
+保留 `full_loglevel` + `full_clean` + `full_after_xagr` 三份即覆盖全部 12 个，
+其余 14 份都是严格子集，删除后 **2259 MB → 467 MB**。
+
+**注意**：`full_after_xagr.bin` 是 §4 证据表里点名的文件（带 sha256），不要删；
+删任何 dump 之前先跑上面的覆盖性断言。
+
+### 7.3 刷机前预检（能省掉一整轮上机）
+
+Release `z8-boot` 里除了 `boot_z8.img`，还发布 `out.config`（270 KB）与 `HEAD.txt`。
+它们够小、可稳定下载，**在发车之前**就能确认三件事：
+
+```bash
+gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern out.config -D .work/rel --clobber
+gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern HEAD.txt  -D .work/rel --clobber
+cat .work/rel/HEAD.txt                      # run / commit / tree / kernel
+grep -E "CONFIG_COMMON_CLK_MT6895_|CONFIG_MTK_SCPSYS=" .work/rel/out.config
+```
+
+判据：本次改动涉及的符号是否真的落了地。若符号没变，**不要发车**——省一次刷机 + 一次 dump。
+
+实测（`d90901fb`，run 52122977556 的 Release）确认了根因前提：
+
+```
+CONFIG_COMMON_CLK_MT6895_CAM=m    CONFIG_COMMON_CLK_MT6895_MMSYS=m
+CONFIG_COMMON_CLK_MT6895_IMG=m    CONFIG_COMMON_CLK_MT6895_MDPSYS=m
+CONFIG_COMMON_CLK_MT6895_VCODEC=m CONFIG_COMMON_CLK_MT6895_MMINFRA=y
+CONFIG_MTK_SCPSYS=y
+```
+
+这是**当前构建谱系**的真实取值（不再依赖本地旧的 `build-outT/out.config`）。
+`=m` 的驱动不会进 vmlinux，也就没有驱动去绑那 12 个 provider 节点。
+
+注：`System.map`（7 MB）在当前网络下直连下载会超时，不作为常规预检项。
+
+### 7.4 上机时序实测（2026-12-27）
+
+| 转换 | 实测耗时 | 脚本里给的余量 | 结论 |
+|---|---|---|---|
+| `adb reboot bootloader` → `fastboot devices` 能看到设备 | **18 s** | 20 s | 余量只有 2 s，太薄；建议 ≥30 s |
+| `fastboot boot <img>` 发出 → `Booting OKAY` | 2~3 s（含 16 MB 传输） | 45 s timeout | 富余 |
+| `fastboot boot` 后 → `adb devices` 上线 | 12 s（原厂系统） | 60 s 循环 | 富余 |
+
+**教训**：`adb reboot bootloader` 后的等待不能照抄"20 秒应该够了"，要实测。
+若那一步拿到空的 `fastboot devices`，`expdb_pull.py` 会因为 `Z8_SN` 为空而静默回落到
+AEE 序列号 `0123456789ABCDEF`，pull 失败但不报错 —— 这时用 `.work/repull.sh <tag>` 补救。
 
 ---
 
@@ -221,68 +307,6 @@ for i,l in enumerate(open('patches/xxx.patch',encoding='utf-8'),1):
 **规则**：凡是需要写反斜杠（`\n`、`\t`、`%pOF` 之外的转义）到文件里，一律用
 `write_file` 直写；若必须用 shell，则改用 python 的 `chr(92)+'n'` 或从文件读入模板，
 不要再叠加转义层。
-
-### 7.2 expdb 全量 dump 的留存策略（每次 128 MB，很占盘）
-
-一份 dump 里最多只有 7 份副本，**后一次的 dump 通常是前一次的超集**。所以不要每轮都留一份。
-判据不是文件时间，而是"它里面的 build-id 集合是否已被别处覆盖"：
-
-```python
-# 对每份 dump 取 build-id 集合，求并集，再看保留哪几份能覆盖全部 id
-ids = {f: {build_id(c) for c in copies(f)} for f in dumps}
-allids = set().union(*ids.values())
-covered = set().union(*[ids[k] for k in keep])
-assert allids <= covered          # 只有成立时才允许删
-```
-
-实测（2026-12-27）：17 份共 **2176 MB**，去重后全库只有 **12 个不同 build-id**；
-保留 `full_loglevel` + `full_clean` + `full_after_xagr` 三份即覆盖全部 12 个，
-其余 14 份都是严格子集，删除后 **2259 MB → 467 MB**。
-
-**注意**：`full_after_xagr.bin` 是 §4 证据表里点名的文件（带 sha256），不要删；
-删任何 dump 之前先跑上面的覆盖性断言。
-
-### 7.3 刷机前预检（能省掉一整轮上机）
-
-Release `z8-boot` 里除了 `boot_z8.img`，还发布 `out.config`（270 KB）与 `HEAD.txt`。
-它们够小、可稳定下载，**在发车之前**就能确认三件事：
-
-```bash
-gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern out.config -D .work/rel --clobber
-gh release download z8-boot --repo MengWanYu/mt6896-kernel-ci --pattern HEAD.txt  -D .work/rel --clobber
-cat .work/rel/HEAD.txt                      # run / commit / tree / kernel
-grep -E "CONFIG_COMMON_CLK_MT6895_|CONFIG_MTK_SCPSYS=" .work/rel/out.config
-```
-
-判据：本次改动涉及的符号是否真的落了地。若符号没变，**不要发车**——省一次刷机 + 一次 dump。
-
-实测（`d90901fb`，run 52122977556 的 Release）确认了根因前提：
-
-```
-CONFIG_COMMON_CLK_MT6895_CAM=m    CONFIG_COMMON_CLK_MT6895_MMSYS=m
-CONFIG_COMMON_CLK_MT6895_IMG=m    CONFIG_COMMON_CLK_MT6895_MDPSYS=m
-CONFIG_COMMON_CLK_MT6895_VCODEC=m CONFIG_COMMON_CLK_MT6895_MMINFRA=y
-CONFIG_MTK_SCPSYS=y
-```
-
-这是**当前构建谱系**的真实取值（不再依赖本地旧的 `build-outT/out.config`）。
-`=m` 的驱动不会进 vmlinux，也就没有驱动去绑那 12 个 provider 节点。
-
-注：`System.map`（7 MB）在当前网络下直连下载会超时，不作为常规预检项。
-
-### 7.4 上机时序实测（2026-12-27）
-
-| 转换 | 实测耗时 | 脚本里给的余量 | 结论 |
-|---|---|---|---|
-| `adb reboot bootloader` → `fastboot devices` 能看到设备 | **18 s** | 20 s | 余量只有 2 s，太薄；建议 ≥30 s |
-| `fastboot boot <img>` 发出 → `Booting OKAY` | 2~3 s（含 16 MB 传输） | 45 s timeout | 富余 |
-| `fastboot boot` 后 → `adb devices` 上线 | 12 s（原厂系统） | 60 s 循环 | 富余 |
-
-**教训**：`adb reboot bootloader` 后的等待不能照抄"20 秒应该够了"，要实测。
-若那一步拿到空的 `fastboot devices`，`expdb_pull.py` 会因为 `Z8_SN` 为空而静默回落到
-AEE 序列号 `0123456789ABCDEF`，pull 失败但不报错 —— 这时用 `.work/repull.sh <tag>` 补救。
-
----
 
 ## 10. 构建加速：为什么加 ccache 而不是放宽 `out/` 缓存
 
