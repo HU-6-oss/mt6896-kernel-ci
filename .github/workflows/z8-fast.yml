@@ -243,12 +243,15 @@ jobs:
 
       # 产物发布成 Release 资产：本机下载走 CDN，支持断点续传，
       # 比 gh run download（API 换临时 URL + zip 整包，不能续传）稳得多。
-      - name: 发布到 Release（便于本机可靠下载）
+      # 每个 run 一个**不可变** tag（z8-boot-<run_id>），另留 z8-boot 作为 latest 指针只放 HEAD.txt。
+      # 之前是单 tag 每次 --clobber 覆盖，历史产物取不到（已实测吃过一次亏：资产被后续构建覆盖）。
+      - name: 发布到 Release（每 run 不可变 + latest 指针）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          TAG=z8-boot
+          RELTAG="z8-boot-${GITHUB_RUN_ID}"
+          LATTAG="z8-boot"
           rm -rf rel && mkdir -p rel
           cp boot_z8.img                        rel/boot_z8.img
           cp out/arch/arm64/boot/Image.gz       rel/Image.gz
@@ -265,12 +268,18 @@ jobs:
             echo "time=$(date -u +%FT%TZ)"
           } > HEAD.txt
           cat HEAD.txt SHA256SUMS.txt
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || echo NEED_CREATE > /tmp/need
-          if [ -f /tmp/need ]; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Z8 7.3 内核最新产物" --notes "每次 z8-fast 构建自动覆盖；HEAD.txt 说明来源运行，SHA256SUMS.txt 供本机校验。"
-          fi
-          gh release upload "$TAG" boot_z8.img Image.gz System.map out.config kernel.release SHA256SUMS.txt HEAD.txt --repo "$GITHUB_REPOSITORY" --clobber
-          echo "OK Release $TAG 已更新"
+
+          echo "== 1) 不可变产物：$RELTAG =="
+          gh release view "$RELTAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1             || gh release create "$RELTAG" --repo "$GITHUB_REPOSITORY"                  --title "Z8 7.3 内核 $GITHUB_RUN_ID"                  --notes "本 run 的不可变产物。来源与 tree sha 见 HEAD.txt，校验见 SHA256SUMS.txt。"
+          gh release upload "$RELTAG" boot_z8.img Image.gz System.map out.config kernel.release                  SHA256SUMS.txt HEAD.txt --repo "$GITHUB_REPOSITORY" --clobber
+
+          echo "== 2) latest 指针：$LATTAG（只放 HEAD.txt / SHA256SUMS.txt）=="
+          gh release view "$LATTAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1             || gh release create "$LATTAG" --repo "$GITHUB_REPOSITORY"                  --title "Z8 7.3 内核（latest 指针）"                  --notes "只保留指向最新 run 的 HEAD.txt；产物请到 z8-boot-<run_id> 下载。"
+          for a in boot_z8.img Image.gz System.map out.config kernel.release; do
+            gh release delete-asset "$LATTAG" "$a" --yes >/dev/null 2>&1 || true
+          done
+          gh release upload "$LATTAG" HEAD.txt SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          echo "OK 产物已发布：$RELTAG；latest 指针已指向 run $GITHUB_RUN_ID"
 
       # 先删同名旧缓存再存，避免一次 config 改动就多占 5 GB 触发 10 GB 上限
       - name: 保存增量缓存

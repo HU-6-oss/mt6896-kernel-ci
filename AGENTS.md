@@ -54,6 +54,13 @@
      防不住 `#17`。
 4. ccache 变快之后"耗时"不再是有效信号；判断改动是否落地只看 `out.config` 与产物 sha256。
 
+### 2.2 操作纪律（两条都是实际踩过的）
+
+1. **多文件提交前先 `mkdir -p` 目标目录**，并把每个 `cp` 的返回码单独回显。
+   一次 `&&` 链在中间断掉时，后面的 `cat > msg` 不会执行，但下一行的推送命令照样运行 ——
+   结果就是**空 commit message** 的提交（`04b24634` 就是这么来的）。
+2. **不要把 `cat`/heredoc 放进 `&&` 链的尾部**；消息先落文件，再单独调用推送，并检查文件非空。
+
 ## 3. 取证规范（每条都是踩过的坑）
 
 | 坑 | 正确做法 |
@@ -75,11 +82,21 @@
 
 | 工具 | 用途 | 关键参数 |
 |---|---|---|
-| `expdb_pull.py` | 走 LK 原始协议读任意分区（2–28 MB/s） | 需 `Z8_SN=<序列号>`；`--offset/--len` |
-| `xagr_parse.py` | 解 XAGR 环（全分区搜魔数，不假设落点） | `python tools/xagr_parse.py <dump.bin>` |
+| `expdb_pull.py`（**不在仓库**，依赖 LK-project） | 走 LK 原始协议读任意分区（2–28 MB/s） | 需 `Z8_SN=<序列号>`；`--offset/--len`；用 `EXPdb_PULL=` 指路 |
+| `xagr_parse.py` | 解 XAGR 环（全分区搜魔数，不假设落点；已处理回绕） | `python tools/xagr_parse.py <dump.bin> [--off 0x..]` |
+| `xagr_copies.py` | 列副本：offset / total / build-id / 特征位 | `<dump>`；认副本靠 `(total, id)` |
+| `xagr_verdict.py` | 三级判据 PASS/FAIL/**SKIP**（带反证位） | `<dump>`；回绕时 ①② 自动 SKIP |
 | `par_fetch.py` | 并行下载 Release 资产 + sha256 校验 | `<tag> <文件名> <输出目录>`，默认 32 路 |
 | `avb_parse.py` | 解析 vbmeta 描述符 | 描述符绝对位置 = `256+auth+descriptors_offset` |
-| `z8-test.sh` | 设备状态/日志/刷写辅助 | `status` / `logs` |
+| `preflight.sh` | 构建完成后的只读预检（commit + out.config 符号） | `<run_id> <commit8> [CONFIG_SYMBOL...]` |
+| `cycle_device.sh` | 一轮完整上机（下载→erase expdb→boot→等掉电→取日志→判据） | `<run_id> <commit8> <tag>` |
+| `wait_and_pull.sh` | 掉电后守护：等设备出现再取日志 | `<tag> [最长秒数]` |
+| `repull.sh` | pull 失败时补救（拒绝 AEE 序列号、校验 128 MB） | `<tag>` |
+| `_common.sh` | 上面几个脚本共用的片段 | 不直接执行 |
+
+**Release 约定（2026-12-28 起）**：每个 run 一个**不可变** tag `z8-boot-<run_id>`；
+`z8-boot` 只作 latest 指针，仅放 `HEAD.txt` / `SHA256SUMS.txt`。
+脚本用 `_common.sh` 的 `resolve_tag` 从 run id 推 tag，不要再去下 `z8-boot` 的二进制。
 
 ## 5. 标准流程
 

@@ -1,2 +1,10 @@
 artifacts/
 out/
+
+# 逆向材料：只允许 SPEC.md / evidence.md，禁止把反编译原始输出入库（见 reverse/README.md）
+*.i
+*.asm
+*.lst
+decomp/
+ghidra/
+objdump*
