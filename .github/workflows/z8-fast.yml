@@ -208,6 +208,28 @@ jobs:
           grep -q "^CONFIG_DRM_PANEL_NOVATEK_NT36672E=y" out.config && echo "✅ 面板驱动已启用"
           grep -q "^CONFIG_PSTORE_RAM=y" out.config && echo "✅ pstore 已启用（panic 日志可回收）"
 
+      # 守卫①：把"输入指纹"与"产物指纹"写进 job summary。
+      # ccache 命中后耗时会明显变短，"编了多久"不再是"改动是否落地"的信号；
+      # 判断依据改为：输入指纹变了 / 产物 sha256 是否随之变化。
+      - name: 产物指纹（守卫用）
+        run: |
+          set -e
+          IN=$(find configs patches -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          IMG=$(sha256sum out/arch/arm64/boot/Image.gz | cut -d' ' -f1)
+          echo "INPUT_FP=$IN"  | tee -a "$GITHUB_ENV"
+          echo "IMAGE_FP=$IMG" | tee -a "$GITHUB_ENV"
+          {
+            echo "### 产物指纹（守卫用）"
+            echo ""
+            echo "| 项 | sha256 |"
+            echo "|---|---|"
+            echo "| configs+patches 输入指纹 | \`$IN\` |"
+            echo "| Image.gz | \`$IMG\` |"
+            echo "| tree | \`${{ steps.tree.outputs.sha }}\` |"
+            echo ""
+            echo "与上一版对比：输入指纹变了但 Image.gz 没变 ⇒ 判为「改动未生效」，不要发车。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: 用 stock boot.img 重打包出可刷镜像
         env:
           GH_TOKEN: ${{ github.token }}
