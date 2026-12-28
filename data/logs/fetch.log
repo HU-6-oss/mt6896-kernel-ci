@@ -1,0 +1,29 @@
+[12:31:42] ✅ SHA256SUMS.txt 已完整（388 字节）
+[12:31:43] ✅ HEAD.txt 已完整（153 字节）
+[12:31:43] 本次产物来源：
+    run=52056005902
+    commit=613030f48434f423ffd5e53857ad4d00370fc8c3
+    tree=6043171abd2fce7392bbaee9b9f6dfec6eed217b
+    kernel=7.3.0-z8+
+    time=2026-12-27T04:25:01Z
+[12:31:43] 拉 boot_z8.img（16392 KB）走 gh-proxy.com
+rm: cannot remove 'boot_z8.img': Device or resource busy
+[12:31:45] ✅ boot_z8.img 下完（16785408 字节）
+[12:31:45] 拉 out.config（264 KB）走 gh-proxy.com
+[12:31:47] ✅ out.config 下完（270397 字节）
+[12:31:47] 拉 kernel.release（0 KB）走 gh-proxy.com
+./z8-fetch.sh: line 70: kernel.release: No such file or directory
+[12:31:48] 代理只拿到 0 / 10，回退直连续传
+./z8-fetch.sh: line 78: kernel.release: No such file or directory
+[12:31:48]   直连续传第 1 轮：0 / 10（0%）
+! This token will expire on 2026-12-27T08:34:02Z, or may be revoked before that time as a result of an expected refresh.
+[12:31:51] ✅ kernel.release 下完（10 字节）
+[12:31:51] 校验 sha256
+[12:31:52]   ✅ boot_z8.img
+[12:31:52]   ✅ out.config
+[12:31:52]   ✅ kernel.release
+[12:31:53] boot_z8.img = 16785408 字节，结构自检：
+  header v4  kernel=15365687  ramdisk=1409614
+  文件=16785408  最小应在位=16785408
+  ✅ 结构完整
+[12:31:53] 完成。要上机就 ./z8-fetch.sh --flash，或 ./z8-test.sh flash /c/Users/Administrator/Desktop/linux-kernel/build-out/boot_z8.img

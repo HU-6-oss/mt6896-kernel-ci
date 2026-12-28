@@ -1,0 +1,22 @@
+          export CLANG_BIN=/usr/lib/llvm-18/bin
+          # 用 ccache 的 **masquerade**（符号链接名为 clang）：CC 必须是单 token，
+          # 否则 COMMON 展开后 make 会把 "ccache /path/clang" 拆成两个词，实测报
+          #   target '/usr/lib/llvm-18/bin/clang' given more than once in the same rule
+          #   ccache: invalid option -- 'r'
+          # masquerade 下 ccache 按自身 basename 决定扮演谁，再去 PATH 找真编译器。
+          export PATH="$CLANG_BIN:$PATH"
+          CC_EXEC="$CLANG_BIN/clang"
+          CXX_EXEC="$CLANG_BIN/clang++"
+          if [ "${CCACHE_OK:-0}" = "1" ]; then
+            export CCACHE_DIR="$HOME/.ccache"
+            export CCACHE_COMPILERCHECK=content
+            export CCACHE_MAXSIZE=4G
+            export CCACHE_NOHASHDIR=1
+            mkdir -p "$HOME/ccw"
+            ln -sf "$(command -v ccache)" "$HOME/ccw/clang"
+            ln -sf "$(command -v ccache)" "$HOME/ccw/clang++"
+            CC_EXEC="$HOME/ccw/clang"
+            CXX_EXEC="$HOME/ccw/clang++"
+            ccache -z >/dev/null 2>&1 || true
+            echo "使用 ccache（masquerade）: $CC_EXEC -> $(readlink -f "$CC_EXEC")"
+          fi

@@ -1,0 +1,1039 @@
+文件 134217728 B，共 1 份副本
+特征位顺序: XAGA-MMINFRA: probe ret=0 | Subsys clk get fail -517 (skipped) | early ioremap leak
+  @0x7E00000   total=159513  build=#?    feat[000] ufshcd=0
+
+（默认取构建号最大的一份；如判断有误请用 --off 指定）
+===== dump @0x7E00000 cursor=159513 total=159513 =====
+l 9 to service 'gatekeeper-1-0' (pid 616) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_616
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 622
+init: Service 'mobicore' (pid 622) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 622) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_622
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 623
+init: Service 'gatekeeper-1-0' (pid 623) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 623) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_623
+init: starting service 'mobicore'...
+MIRROR:1664
+init: ... started service 'mobicore' has pid 629
+init: Service 'mobicore' (pid 629) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 629) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_629
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 630
+init: Untracked pid 633 exited with status 0
+init: Untracked pid 633 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 630) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 636
+init: Service 'mobicore' (pid 636) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 636) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_636
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 637
+init: Service 'gatekeeper-1-0' (pid 637) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 637) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_637
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 643
+init: Service 'mobicore' (pid 643) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 643) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_643
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 644
+init: Service 'gatekeeper-1-0' (pid 644) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 644) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_644
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 650
+init: Service 'mobicore' (pid 650) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 650) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_650
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 651
+init: Service 'gatekeeper-1-0' (pid 651) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 651) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_651
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 657
+init: Service 'mobicore' (pid 657) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 657) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_657
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 658
+init: Service 'gatekeeper-1-0' (pid 658) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 658) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_658
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 664
+init: Service 'mobicore' (pid 664) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 664) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_664
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 665
+init: Service 'gatekeeper-1-0' (pid 665) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 665) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_665
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 671
+init: Service 'mobicore' (pid 671) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 671) process group...
+MIRROR:1728
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_671
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 672
+init: Service 'gatekeeper-1-0' (pid 672) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 672) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_672
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 678
+init: Service 'mobicore' (pid 678) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 678) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_678
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 679
+init: Service 'gatekeeper-1-0' (pid 679) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 679) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_679
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 685
+init: Service 'mobicore' (pid 685) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 685) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_685
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 686
+init: Service 'gatekeeper-1-0' (pid 686) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 686) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_686
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 698) on Thu Jan  1 00:05:18 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+6erofs (device dm-3): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 708
+init: Service 'mobicore' (pid 708) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 708) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_708
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 709
+init: Service 'gatekeeper-1-0' (pid 709) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 709) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_709
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 715
+init: Service 'mobicore' (pid 715) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 715) process group...
+MIRROR:1792
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_715
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 716
+init: Untracked pid 719 exited with status 0
+init: Untracked pid 719 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 716) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 722
+init: Service 'mobicore' (pid 722) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 722) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_722
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 723
+init: Service 'gatekeeper-1-0' (pid 723) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 723) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_723
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 729
+init: Service 'mobicore' (pid 729) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 729) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_729
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 730
+init: Untracked pid 733 exited with status 0
+init: Untracked pid 733 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 730) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 736
+init: Service 'mobicore' (pid 736) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 736) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_736
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 737
+init: Untracked pid 740 exited with status 0
+init: Untracked pid 740 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 737) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 743
+init: Service 'mobicore' (pid 743) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 743) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_743
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 744
+init: Service 'gatekeeper-1-0' (pid 744) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 744) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_744
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 750
+init: Service 'mobicore' (pid 750) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 750) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_750
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 751
+init: Service 'gatekeeper-1-0' (pid 751) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 751) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_751
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 757
+init: Service 'mobicore' (pid 757) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 757) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_757
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 758
+MIRROR:1856
+init: Service 'gatekeeper-1-0' (pid 758) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 758) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_758
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 764
+init: Service 'mobicore' (pid 764) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 764) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_764
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 765
+init: Service 'gatekeeper-1-0' (pid 765) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 765) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_765
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 771
+init: Service 'mobicore' (pid 771) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 771) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_771
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 772
+init: Service 'gatekeeper-1-0' (pid 772) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 772) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_772
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 778
+init: Service 'mobicore' (pid 778) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 778) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_778
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 779
+init: Untracked pid 782 exited with status 0
+init: Untracked pid 782 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 779) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 785
+init: Service 'mobicore' (pid 785) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 785) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_785
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 786
+init: Untracked pid 789 exited with status 0
+init: Untracked pid 789 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 786) received signal 6
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 798) on Thu Jan  1 00:06:20 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+MIRROR:1920
+6erofs (device dm-3): mounted with root inode @ nid 39.
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 802
+init: Service 'mobicore' (pid 802) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 802) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_802
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: processing action (recovery.fastboot_mode=0 && recovery.service=1) from (/init.recovery.platform.rc:53)
+init: starting service 'gatekeeper-1-0'...
+init: Unable to set property 'ro.recovery.emergent_mode' from uid:0 gid:0 pid:798: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.dp_type' from uid:0 gid:0 pid:798: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.devcfg_type' from uid:0 gid:0 pid:798: Read-only property was already set
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 809
+init: Service 'mobicore' (pid 809) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 809) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_809
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 810
+init: Untracked pid 813 exited with status 0
+init: Untracked pid 813 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 810) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 816
+init: Service 'mobicore' (pid 816) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 816) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_816
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 817
+init: Untracked pid 820 exited with status 0
+init: Untracked pid 820 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 817) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 823
+init: Service 'mobicore' (pid 823) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 823) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_823
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 824
+init: Untracked pid 827 exited with status 0
+init: Untracked pid 827 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 824) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 830
+init: Service 'mobicore' (pid 830) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 830) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_830
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 831
+init: Service 'gatekeeper-1-0' (pid 831) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 831) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_831
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 837
+init: Service 'mobicore' (pid 837) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 837) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_837
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 838
+init: Service 'gatekeeper-1-0' (pid 838) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 838) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_838
+MIRROR:1984
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 844
+init: Service 'mobicore' (pid 844) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 844) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_844
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 845
+init: Service 'gatekeeper-1-0' (pid 845) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 845) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_845
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 851
+init: Service 'mobicore' (pid 851) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 851) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_851
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 852
+init: Service 'gatekeeper-1-0' (pid 852) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 852) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_852
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 858
+init: Service 'mobicore' (pid 858) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 858) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_858
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 859
+init: Untracked pid 862 exited with status 0
+init: Untracked pid 862 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 859) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 865
+init: Service 'mobicore' (pid 865) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 865) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_865
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 866
+init: Untracked pid 869 exited with status 0
+init: Untracked pid 869 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 866) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 872
+init: Service 'mobicore' (pid 872) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 872) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_872
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 873
+init: Untracked pid 876 exited with status 0
+init: Untracked pid 876 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 873) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 879
+init: Service 'mobicore' (pid 879) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 879) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_879
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 880
+init: Untracked pid 883 exited with status 0
+init: Untracked pid 883 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 880) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 886
+init: Service 'mobicore' (pid 886) exited with status 1
+MIRROR:2048
+init: Sending signal 9 to service 'mobicore' (pid 886) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_886
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 887
+init: Service 'gatekeeper-1-0' (pid 887) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 887) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_887
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 899) on Thu Jan  1 00:07:23 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+6erofs (device dm-3): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 909
+init: Service 'mobicore' (pid 909) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 909) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_909
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 910
+init: Untracked pid 913 exited with status 0
+init: Untracked pid 913 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 910) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 916
+init: Service 'mobicore' (pid 916) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 916) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_916
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 917
+init: Service 'gatekeeper-1-0' (pid 917) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 917) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_917
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 923
+init: Service 'mobicore' (pid 923) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 923) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_923
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 924
+init: Service 'gatekeeper-1-0' (pid 924) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 924) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_924
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 930
+init: Service 'mobicore' (pid 930) exited with status 1
+MIRROR:2112
+init: Sending signal 9 to service 'mobicore' (pid 930) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_930
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 931
+init: Service 'gatekeeper-1-0' (pid 931) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 931) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_931
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 937
+init: Service 'mobicore' (pid 937) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 937) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_937
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 938
+init: Service 'gatekeeper-1-0' (pid 938) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 938) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_938
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 944
+init: Service 'mobicore' (pid 944) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 944) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_944
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 945
+init: Service 'gatekeeper-1-0' (pid 945) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 945) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_945
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 951
+init: Service 'mobicore' (pid 951) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 951) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_951
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 952
+init: Service 'gatekeeper-1-0' (pid 952) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 952) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_952
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 958
+init: Service 'mobicore' (pid 958) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 958) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_958
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 959
+init: Service 'gatekeeper-1-0' (pid 959) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 959) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_959
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 965
+init: Service 'mobicore' (pid 965) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 965) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_965
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 966
+init: Service 'gatekeeper-1-0' (pid 966) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 966) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_966
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 972
+init: Service 'mobicore' (pid 972) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 972) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_972
+init: starting service 'gatekeeper-1-0'...
+MIRROR:2176
+init: ... started service 'gatekeeper-1-0' has pid 973
+init: Service 'gatekeeper-1-0' (pid 973) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 973) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_973
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 979
+init: Service 'mobicore' (pid 979) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 979) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_979
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 980
+init: Service 'gatekeeper-1-0' (pid 980) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 980) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_980
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 986
+init: Service 'mobicore' (pid 986) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 986) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_986
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 987
+init: Service 'gatekeeper-1-0' (pid 987) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 987) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_987
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 999) on Thu Jan  1 00:08:25 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+6erofs (device dm-3): mounted with root inode @ nid 39.
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1003
+init: Service 'mobicore' (pid 1003) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1003) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1003
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: processing action (recovery.fastboot_mode=0 && recovery.service=1) from (/init.recovery.platform.rc:53)
+init: starting service 'gatekeeper-1-0'...
+init: Unable to set property 'ro.recovery.emergent_mode' from uid:0 gid:0 pid:999: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.dp_type' from uid:0 gid:0 pid:999: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.devcfg_type' from uid:0 gid:0 pid:999: Read-only property was already set
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1010
+init: Service 'mobicore' (pid 1010) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1010) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1010
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1011
+MIRROR:2240
+init: Untracked pid 1014 exited with status 0
+init: Untracked pid 1014 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1011) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1017
+init: Service 'mobicore' (pid 1017) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1017) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1017
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1018
+init: Service 'gatekeeper-1-0' (pid 1018) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1018) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1018
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1024
+init: Service 'mobicore' (pid 1024) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1024) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1024
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1025
+init: Untracked pid 1028 exited with status 0
+init: Untracked pid 1028 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1025) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1031
+init: Service 'mobicore' (pid 1031) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1031) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1031
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1032
+init: Service 'gatekeeper-1-0' (pid 1032) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1032) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1032
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1038
+init: Service 'mobicore' (pid 1038) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1038) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1038
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1039
+init: Service 'gatekeeper-1-0' (pid 1039) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1039) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1039
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1045
+init: Service 'mobicore' (pid 1045) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1045) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1045
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1046
+init: Service 'gatekeeper-1-0' (pid 1046) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1046) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1046
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1052
+init: Service 'mobicore' (pid 1052) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1052) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1052
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1053
+init: Service 'gatekeeper-1-0' (pid 1053) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1053) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1053
+MIRROR:2304
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1059
+init: Service 'mobicore' (pid 1059) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1059) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1059
+logd: loading : 0.1
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1060
+init: Service 'gatekeeper-1-0' (pid 1060) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1060) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1060
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1066
+init: Service 'mobicore' (pid 1066) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1066) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1066
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1067
+init: Service 'gatekeeper-1-0' (pid 1067) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1067) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1067
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1073
+init: Service 'mobicore' (pid 1073) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1073) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1073
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1074
+init: Untracked pid 1077 exited with status 0
+init: Untracked pid 1077 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1074) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1080
+init: Service 'mobicore' (pid 1080) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1080) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1080
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1081
+init: Service 'gatekeeper-1-0' (pid 1081) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1081) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1081
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1087
+init: Service 'mobicore' (pid 1087) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1087) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1087
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1088
+init: Service 'gatekeeper-1-0' (pid 1088) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1088) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1088
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 1100) on Thu Jan  1 00:09:28 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+MIRROR:2368
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+6erofs (device dm-3): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1110
+init: Service 'mobicore' (pid 1110) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1110) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1110
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1111
+init: Untracked pid 1114 exited with status 0
+init: Untracked pid 1114 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1111) received signal 6
+logd: loading : 0.1
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1117
+init: Service 'mobicore' (pid 1117) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1117) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1117
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1118
+init: Service 'gatekeeper-1-0' (pid 1118) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1118) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1118
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1124
+init: Service 'mobicore' (pid 1124) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1124) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1124
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1125
+init: Service 'gatekeeper-1-0' (pid 1125) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1125) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1125
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1131
+init: Service 'mobicore' (pid 1131) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1131) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1131
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1132
+init: Service 'gatekeeper-1-0' (pid 1132) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1132) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1132
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1138
+init: Service 'mobicore' (pid 1138) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1138) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1138
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1139
+init: Untracked pid 1142 exited with status 0
+init: Untracked pid 1142 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1139) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1145
+init: Service 'mobicore' (pid 1145) exited with status 1
+MIRROR:2432
+init: Sending signal 9 to service 'mobicore' (pid 1145) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1145
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1146
+init: Service 'gatekeeper-1-0' (pid 1146) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1146) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1146
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1152
+init: Service 'mobicore' (pid 1152) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1152) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1152
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1153
+init: Untracked pid 1156 exited with status 0
+init: Untracked pid 1156 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1153) received signal 6
+logd: loading : 0.1
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1159
+init: Service 'mobicore' (pid 1159) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1159) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1159
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1160
+init: Service 'gatekeeper-1-0' (pid 1160) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1160) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1160
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1166
+init: Service 'mobicore' (pid 1166) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1166) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1166
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1167
+init: Service 'gatekeeper-1-0' (pid 1167) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1167) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1167
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1173
+init: Service 'mobicore' (pid 1173) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1173) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1173
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1174
+init: Service 'gatekeeper-1-0' (pid 1174) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1174) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1174
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1180
+init: Service 'mobicore' (pid 1180) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1180) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1180
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1181
+init: Service 'gatekeeper-1-0' (pid 1181) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1181) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1181
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1187
+init: Service 'mobicore' (pid 1187) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1187) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1187
+init: starting service 'gatekeeper-1-0'...
+MIRROR:2496
+init: ... started service 'gatekeeper-1-0' has pid 1188
+init: Untracked pid 1191 exited with status 0
+init: Untracked pid 1191 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1188) received signal 6
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 1200) on Thu Jan  1 00:10:30 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+vold: ----------------
+vold: handleBlockEvent with action 1
+NetlinkEvent: NL param 'DEVPATH=/devices/virtual/block/dm-2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MAJOR=254'
+NetlinkEvent: 
+NetlinkEvent: NL param 'MINOR=2'
+NetlinkEvent: 
+NetlinkEvent: NL param 'DEVNAME=dm-2'
+NetlinkEvent: 
+recovery: [libfs_mgr] Created logical partition cust_a on device /dev/block/dm-2
+6erofs (device dm-2): mounted with root inode @ nid 39.
+recovery: [libfs_mgr] Created logical partition vgc_a on device /dev/block/dm-3
+6erofs (device dm-3): mounted with root inode @ nid 39.
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1204
+init: Service 'mobicore' (pid 1204) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1204) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1204
+recovery: [libfs_mgr] Unmapped logical partition cust_a
+recovery: [libfs_mgr] Unmapped logical partition vgc_a
+init: processing action (recovery.fastboot_mode=0 && recovery.service=1) from (/init.recovery.platform.rc:53)
+init: starting service 'gatekeeper-1-0'...
+init: Unable to set property 'ro.recovery.emergent_mode' from uid:0 gid:0 pid:1200: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.dp_type' from uid:0 gid:0 pid:1200: Read-only property was already set
+init: Unable to set property 'ro.vivo.boot.devcfg_type' from uid:0 gid:0 pid:1200: Read-only property was already set
+logd: loading : 0.1
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1211
+init: Service 'mobicore' (pid 1211) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1211) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1211
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1212
+init: Untracked pid 1215 exited with status 0
+init: Untracked pid 1215 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1212) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1218
+init: Service 'mobicore' (pid 1218) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1218) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1218
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1219
+init: Untracked pid 1222 exited with status 0
+init: Untracked pid 1222 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1219) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1225
+init: Service 'mobicore' (pid 1225) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1225) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1225
+init: starting service 'gatekeeper-1-0'...
+MIRROR:2560
+init: ... started service 'gatekeeper-1-0' has pid 1226
+init: Untracked pid 1229 exited with status 0
+init: Untracked pid 1229 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1226) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1232
+init: Service 'mobicore' (pid 1232) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1232) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1232
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1233
+init: Service 'gatekeeper-1-0' (pid 1233) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1233) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1233
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1239
+init: Service 'mobicore' (pid 1239) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1239) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1239
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1240
+init: Service 'gatekeeper-1-0' (pid 1240) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1240) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1240
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1246
+init: Service 'mobicore' (pid 1246) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1246) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1246
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1247
+init: Service 'gatekeeper-1-0' (pid 1247) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1247) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1247
+logd: loading : 0.0
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1253
+init: Service 'mobicore' (pid 1253) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1253) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1253
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1254
+init: Service 'gatekeeper-1-0' (pid 1254) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1254) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1254
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1260
+init: Service 'mobicore' (pid 1260) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1260) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1260
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1261
+init: Untracked pid 1264 exited with status 0
+init: Untracked pid 1264 did not have an associated service entry and will not be reaped
+init: Service 'gatekeeper-1-0' (pid 1261) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1267
+init: Service 'mobicore' (pid 1267) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1267) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1267
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1268
+init: Untracked pid 1271 exited with status 0
+init: Untracked pid 1271 did not have an associated service entry and will not be reaped
+MIRROR:2624
+init: Service 'gatekeeper-1-0' (pid 1268) received signal 6
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1274
+init: Service 'mobicore' (pid 1274) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1274) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1274
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1275
+init: Service 'gatekeeper-1-0' (pid 1275) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1275) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1275
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1281
+init: Service 'mobicore' (pid 1281) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1281) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1281
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1282
+init: Service 'gatekeeper-1-0' (pid 1282) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1282) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1282
+init: starting service 'mobicore'...
+init: ... started service 'mobicore' has pid 1288
+init: Service 'mobicore' (pid 1288) exited with status 1
+init: Sending signal 9 to service 'mobicore' (pid 1288) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1288
+init: starting service 'gatekeeper-1-0'...
+init: ... started service 'gatekeeper-1-0' has pid 1289
+init: Service 'gatekeeper-1-0' (pid 1289) received signal 6
+init: Sending signal 9 to service 'gatekeeper-1-0' (pid 1289) process group...
+libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_1289
+4printk: recovery: 5 output lines suppressed due to ratelimiting
+recovery: Starting recovery (pid 1302) on Thu Jan  1 00:11:33 1970
+recovery: 
+recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+recovery: [libfs_mgr] Invalid f2fs superblock on '/dev/block/by-name/userdata'
+sd 0:0:0:2: [sdc] Synchronizing SCSI cache
+recovery: Volume (/cache) is already mounted
+recovery: Volume (/metadata) is already mounted
+recovery: [liblp] std::unique_ptr<LpMetadata> android::fs_mgr::ReadMetadata(const IPartitionOpener &, const std::string &, uint32_t) open failed: /dev/block/by-name/super: No such device or address
+recovery: Could not read partition table for: /dev/block/by-name/super
+recovery: [liblp] std::unique_ptr<LpMetadata> android::fs_mgr::ReadMetadata(const IPartitionOpener &, const std::string &, uint32_t) open failed: /dev/block/by-name/super: No such device or address
+recovery: Could not read partition table for: /dev/block/by-name/super
+0reboot: Restarting system with command ''

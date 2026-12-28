@@ -1,0 +1,45 @@
+diff --git a/drivers/ufs/core/ufshcd.c b/drivers/ufs/core/ufshcd.c
+index 6236cb0..93336cd 100644
+--- a/drivers/ufs/core/ufshcd.c
++++ b/drivers/ufs/core/ufshcd.c
+@@ -11133,6 +11133,14 @@ static int ufshcd_add_scsi_host(struct ufs_hba *hba)
+ 				err);
+ 		}
+ 	}
++	/*
++	 * z8 bring-up: print the raw capability register and the two derived
++	 * booleans.  Without this, a failure here is indistinguishable from
++	 * "the register was read as 0" or "MCQ was reported but disabled".
++	 */
++	dev_info(hba->dev, "CAP=0x%08x mcq_sup=%d use_mcq_mode=%d lsdb_sup=%d quirks=0x%x\n",
++		 hba->capabilities, hba->mcq_sup, (int)use_mcq_mode, hba->lsdb_sup,
++		 hba->quirks);
+ 	if (!is_mcq_supported(hba) && !hba->lsdb_sup) {
+ 		dev_err(hba->dev,
+ 			"%s: failed to initialize (legacy doorbell mode not supported)\n",
+diff --git a/drivers/ufs/host/ufs-mediatek.c b/drivers/ufs/host/ufs-mediatek.c
+index 26b3305..c056d9e 100644
+--- a/drivers/ufs/host/ufs-mediatek.c
++++ b/drivers/ufs/host/ufs-mediatek.c
+@@ -1298,6 +1298,21 @@ static int ufs_mtk_init(struct ufs_hba *hba)
+ 	if (host->caps & UFS_MTK_CAP_DISABLE_MCQ)
+ 		hba->quirks |= UFSHCD_QUIRK_BROKEN_LSDBS_CAP;
+ 
++	/*
++	 * z8 bring-up: the vendor DTB that we boot with comes from the stock
++	 * boot.img and cannot be modified, and its ufshci node has no
++	 * "mediatek,ufs-disable-mcq" property, so the branch above never fires.
++	 * The controller then reports LSDB_SUPPORT=1 / MCQ_SUPPORT=0 in
++	 * REG_CONTROLLER_CAPABILITIES, ufshcd_add_scsi_host() bails out with
++	 * "legacy doorbell mode not supported" and probe fails with -EINVAL
++	 * (observed: ufshcd-mtk 112b0000.ufshci: probe failed -22).
++	 *
++	 * This IP does support the legacy single doorbell (the vendor 5.10
++	 * driver is legacy-doorbell based), so treat the capability bit as
++	 * unreliable -- which is exactly what the quirk name says.
++	 */
++	hba->quirks |= UFSHCD_QUIRK_BROKEN_LSDBS_CAP;
++
+ 	ufs_mtk_init_clocks(hba);
+ 
+ 	/*

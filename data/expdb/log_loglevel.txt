@@ -1,0 +1,1046 @@
+文件 134217728 B
+找到 6 处 XAGR 头：
+  @0x7E10000  cursor=49536  total=49536
+  @0x7E54000  cursor=49536  total=49536
+  @0x7E9E000  cursor=50734  total=50734
+  @0x7EDB000  cursor=52896  total=52896
+  @0x7F25000  cursor=54311  total=54311
+  @0x7F62000  cursor=54546  total=54546
+--- 正文（取最后一处 @0x7F62000，54546 字符）---
+.6xaga-marker-writer: XAGR ring armed at 0x7ffbf000
+stage=1
+.6Machine model: MT6896Z/CZA
+.6Enabling dynamic shadow call stack
+.6efi: UEFI not found.
+.6OF: reserved mem: 0x000000008f000000..0x000000008f200fff (2052 KiB) nomap non-reusable reserve-memory-vcp_share
+.6Reserved memory: created CMA memory pool at 0x0000000334000000, size 80 MiB
+.6OF: reserved mem: initialized node ssmr-reserved-cma_memory, compatible id shared-dma-pool
+.6OF: reserved mem: 0x0000000334000000..0x0000000338ffffff (81920 KiB) map reusable ssmr-reserved-cma_memory
+.6Reserved memory: created CMA memory pool at 0x0000000317000000, size 464 MiB
+.6OF: reserved mem: initialized node ssheap-reserved-cma_memory, compatible id shared-dma-pool
+.6OF: reserved mem: 0x0000000317000000..0x0000000333ffffff (475136 KiB) map reusable ssheap-reserved-cma_memory
+.6Reserved memory: created DMA memory pool at 0x00000000bd000000, size 20480 KiB
+.6OF: reserved mem: initialized node mblock-48-shared-dma-pool_wifi-reserve-memory_dma, compatible id shared-dma-pool
+.6OF: reserved mem: 0x00000000bd000000..0x00000000be3fffff (20480 KiB) nomap non-reusable mblock-48-shared-dma-pool_wifi-reserve-memory_dma
+.6OF: reserved mem: 0x0000000079800000..0x0000000079ffffff (8192 KiB) nomap non-reusable mblock-47-consys_emi_reserved
+.6OF: reserved mem: 0x000000007a1f0000..0x000000007a2fffff (1088 KiB) nomap non-reusable mblock-46-sspm_ap-shared
+.6OF: reserved mem: 0x000000007b700000..0x000000007b7fffff (1024 KiB) nomap non-reusable mblock-45-consys_gps_emi
+.6OF: reserved mem: 0x00000000f6000000..0x00000000f6a2ffff (10432 KiB) nomap non-reusable mblock-44-adsp_shared_reserved
+.6OF: reserved mem: 0x000000009f7ff000..0x000000009fffefff (8192 KiB) nomap non-reusable mblock-43-debug_met_res-ram
+.6OF: reserved mem: 0x00000000bf000000..0x00000000bf7fffff (8192 KiB) nomap non-reusable mblock-42-me_vcp_reserved
+.6OF: reserved mem: 0x000000007a300000..0x000000007a6fffff (4096 KiB) nomap non-reusable mblock-41-me_GPUmputab_PMA
+.6OF: reserved mem: 0x000000007a700000..0x000000007a8fffff (2048 KiB) nomap non-reusable mblock-40-me_GPUEB_SHARED
+.6OF: reserved mem: 0x0000000078000000..0x000000007922ffff (18624 KiB) nomap non-reusable mblock-39-adsp_image_reserved
+.6OF: reserved mem: 0x00000000c8000000..0x00000000ce35ffff (101760 KiB) nomap non-reusable mblock-38-ap_md_c_smem
+.6OF: reserved mem: 0x000000007a000000..0x000000007a11ffff (1152 KiB) nomap non-reusable mblock-37-ap_md_nc_smem
+.6OF: reserved mem: 0x00000000ed6e0000..0x00000000edffffff (9344 KiB) nomap non-reusable mblock-36-md_mem_usage
+.6OF: reserved mem: 0x00000000d4000000..0x00000000dbdeffff (128960 KiB) nomap non-reusable mblock-35-md_mem_usage
+.6OF: reserved mem: 0x00000000d3000000..0x00000000d323ffff (2304 KiB) nomap non-reusable mblock-34-md_mem_usage
+.6OF: reserved mem: 0x00000000d0000000..0x00000000d24dffff (37760 KiB) nomap non-reusable mblock-33-md_mem_usage
+.6OF: reserved mem: 0x00000000bf8f0000..0x00000000bf8fffff (64 KiB) nomap non-reusable mblock-32-ccci_tag_mem
+.6OF: reserved mem: 0x000000007b890000..0x000000007bafffff (2496 KiB) nomap non-reusable mblock-31-apu_apusys-rv_aee-coredump
+.6OF: reserved mem: 0x000000007a900000..0x000000007affffff (7168 KiB) nomap non-reusable mblock-30-apu_apusys-rv_secure
+.6OF: reserved mem: 0x000000007bb00000..0x000000007bbfffff (1024 KiB) nomap non-reusable mblock-29-mm_ccu_reserved
+.6OF: reserved mem: 0x000000007b000000..0x000000007b6a7fff (6816 KiB) nomap non-reusable mblock-28-reserve-memory-scp_share
+.6OF: reserved mem: 0x00000000bf900000..0x00000000bfdfffff (5120 KiB) nomap non-reusable mblock-27-SCP-reserved
+.6OF: reserved mem: 0x0000000339dff000..0x000000033fdfffff (98308 KiB) nomap non-reusable mblock-26-fb_boot
+.6OF: reserved mem: 0x000000007bc00000..0x000000007bdfffff (2048 KiB) nomap non-reusable mblock-25-me_gpu_reserved
+.6OF: reserved mem: 0x000000007ffbb000..0x000000007ffbefff (16 KiB) nomap non-reusable mblock-24-me_CSFFWLOG_reserved
+.6OF: reserved mem: 0x00000000fd000000..0x00000000fd27ffff (2560 KiB) nomap non-reusable mblock-23-platform-debug_dfdmcu_dump
+.6OF: reserved mem: 0x0000000048401000..0x0000000048401fff (4 KiB) nomap non-reusable mblock-22-crypto_hw
+.6OF: reserved mem: 0x0000000070000000..0x00000000761fffff (100352 KiB) nomap non-reusable mblock-21-tee-reserved
+.6OF: reserved mem: 0x000000007be00000..0x000000007c4fffff (7168 KiB) nomap non-reusable mblock-20-tee-secmem
+.6OF: reserved mem: 0x000000007c500000..0x000000007c5fffff (1024 KiB) nomap non-reusable mblock-19-MCUPM-reserved
+.6OF: reserved mem: 0x000000007e880000..0x000000007e9fffff (1536 KiB) nomap non-reusable mblock-18-SSPM-reserved
+.6OF: reserved mem: 0x0000000048200000..0x00000000483fffff (2048 KiB) nomap non-reusable mblock-17-BL31-reserved
+.6OF: reserved mem: 0x000000007c600000..0x000000007e7fffff (34816 KiB) nomap non-reusable mblock-16-platform_mtksmmu_protpgd
+.6OF: reserved mem: 0x000000033fe00000..0x000000033fefffff (1024 KiB) nomap non-reusable mblock-15-me_cmdq_reserved
+.6OF: reserved mem: 0x00000000fe0d0000..0x00000000ffffefff (31932 KiB) map non-reusable mblock-14-framebuffer
+.6OF: reserved mem: 0x0000000050700000..0x0000000050efffff (8192 KiB) map non-reusable mblock-13-aee_lk
+.6OF: reserved mem: 0x0000000048170000..0x000000004817ffff (64 KiB) nomap non-reusable mblock-12-minirdump
+.6OF: reserved mem: 0x0000000048090000..0x000000004816ffff (896 KiB) nomap non-reusable mblock-11-pstore
+.6OF: reserved mem: 0x0000000048080000..0x000000004808ffff (64 KiB) nomap non-reusable mblock-10-aee_debug_kinfo
+.6OF: reserved mem: 0x00000000bfe00000..0x00000000bfffffff (2048 KiB) nomap non-reusable mblock-9-atf-log-reserved
+.6OF: reserved mem: 0x000000007ffbf000..0x000000007fffefff (256 KiB) map non-reusable mblock-8-log_store
+.6OF: reserved mem: 0x000000007e800000..0x000000007e840fff (260 KiB) map non-reusable mblock-7-gz-log
+.6OF: reserved mem: 0x000000007ea00000..0x000000007edfffff (4096 KiB) nomap non-reusable mblock-6-unmap2
+.6OF: reserved mem: 0x000000007ee00000..0x000000007f1fffff (4096 KiB) nomap non-reusable mblock-5-mkp
+.6OF: reserved mem: 0x000000007f200000..0x000000007fefffff (13312 KiB) nomap non-reusable mblock-4-gz
+.6OF: reserved mem: 0x000000007ffff000..0x000000007fffffff (4 KiB) nomap non-reusable mblock-3-emi_mbist_buf
+.6OF: reserved mem: 0x000000033fffe000..0x000000033fffffff (8 KiB) nomap non-reusable mblock-2-dramc-rk1
+.6OF: reserved mem: 0x00000001bfffe000..0x00000001bfffffff (8 KiB) nomap non-reusable mblock-1-dramc-rk0
+.6cma: Reserved 16 MiB at 0x00000000fc000000
+.6psci: probing for conduit method from DT.
+.6psci: PSCIv1.1 detected in firmware.
+MIRROR:64
+.6psci: Using standard PSCI v0.2 function IDs
+.6psci: MIGRATE_INFO_TYPE not supported.
+.6psci: SMC Calling Convention v1.2
+.6Zone ranges:
+.6  DMA32    .c[mem 0x0000000040000000-0x00000000ffffffff]
+.6  Normal   .c[mem 0x0000000100000000-0x000000033fffffff]
+.6Movable zone start for each node
+.6Early memory node ranges
+.6  node   0: [mem 0x0000000040000000-0x000000004807ffff]
+.6  node   0: [mem 0x0000000048080000-0x000000004817ffff]
+.6  node   0: [mem 0x0000000048180000-0x00000000481fffff]
+.6  node   0: [mem 0x0000000048200000-0x00000000483fffff]
+.6  node   0: [mem 0x0000000048400000-0x0000000048400fff]
+.6  node   0: [mem 0x0000000048401000-0x0000000048401fff]
+.6  node   0: [mem 0x0000000048402000-0x000000006fffffff]
+.6  node   0: [mem 0x0000000070000000-0x00000000761fffff]
+.6  node   0: [mem 0x0000000076200000-0x0000000077ffffff]
+.6  node   0: [mem 0x0000000078000000-0x000000007922ffff]
+.6  node   0: [mem 0x0000000079230000-0x00000000797fffff]
+.6  node   0: [mem 0x0000000079800000-0x000000007a11ffff]
+.6  node   0: [mem 0x000000007a120000-0x000000007a1effff]
+.6  node   0: [mem 0x000000007a1f0000-0x000000007b6a7fff]
+.6  node   0: [mem 0x000000007b6a8000-0x000000007b6fffff]
+.6  node   0: [mem 0x000000007b700000-0x000000007b7fffff]
+.6  node   0: [mem 0x000000007b800000-0x000000007b88ffff]
+.6  node   0: [mem 0x000000007b890000-0x000000007e7fffff]
+.6  node   0: [mem 0x000000007e800000-0x000000007e87ffff]
+.6  node   0: [mem 0x000000007e880000-0x000000007fefffff]
+.6  node   0: [mem 0x000000007ff00000-0x000000007ffbafff]
+.6  node   0: [mem 0x000000007ffbb000-0x000000007ffbefff]
+.6  node   0: [mem 0x000000007ffbf000-0x000000007fffefff]
+.6  node   0: [mem 0x000000007ffff000-0x000000007fffffff]
+.6  node   0: [mem 0x0000000080000000-0x000000008effffff]
+.6  node   0: [mem 0x000000008f000000-0x000000008f200fff]
+.6  node   0: [mem 0x000000008f201000-0x000000009f7fefff]
+.6  node   0: [mem 0x000000009f7ff000-0x000000009fffefff]
+.6  node   0: [mem 0x000000009ffff000-0x00000000bcffffff]
+.6  node   0: [mem 0x00000000bd000000-0x00000000be3fffff]
+.6  node   0: [mem 0x00000000be400000-0x00000000beffffff]
+.6  node   0: [mem 0x00000000bf000000-0x00000000bf7fffff]
+.6  node   0: [mem 0x00000000bf800000-0x00000000bf8effff]
+.6  node   0: [mem 0x00000000bf8f0000-0x00000000bfffffff]
+.6  node   0: [mem 0x00000000c0000000-0x00000000c7ffffff]
+.6  node   0: [mem 0x00000000c8000000-0x00000000ce35ffff]
+.6  node   0: [mem 0x00000000ce360000-0x00000000cfffffff]
+.6  node   0: [mem 0x00000000d0000000-0x00000000d24dffff]
+.6  node   0: [mem 0x00000000d24e0000-0x00000000d2ffffff]
+.6  node   0: [mem 0x00000000d3000000-0x00000000d323ffff]
+.6  node   0: [mem 0x00000000d3240000-0x00000000d3ffffff]
+.6  node   0: [mem 0x00000000d4000000-0x00000000dbdeffff]
+.6  node   0: [mem 0x00000000dbdf0000-0x00000000ed6dffff]
+.6  node   0: [mem 0x00000000ed6e0000-0x00000000edffffff]
+.6  node   0: [mem 0x00000000ee000000-0x00000000f5ffffff]
+.6  node   0: [mem 0x00000000f6000000-0x00000000f6a2ffff]
+.6  node   0: [mem 0x00000000f6a30000-0x00000000fcffffff]
+.6  node   0: [mem 0x00000000fd000000-0x00000000fd27ffff]
+.6  node   0: [mem 0x00000000fd280000-0x00000001bfffdfff]
+.6  node   0: [mem 0x00000001bfffe000-0x00000001bfffffff]
+.6  node   0: [mem 0x00000001c0000000-0x0000000339dfefff]
+.6  node   0: [mem 0x0000000339dff000-0x000000033fefffff]
+.6  node   0: [mem 0x000000033ff00000-0x000000033fffdfff]
+.6  node   0: [mem 0x000000033fffe000-0x000000033fffffff]
+MIRROR:128
+.6Initmem setup node 0 [mem 0x0000000040000000-0x000000033fffffff]
+stage=8
+.6Load bootconfig: 868 bytes 60 nodes
+.6percpu: Embedded 53 pages/cpu s179416 r8192 d29480 u217088
+.7pcpu-alloc: s179416 r8192 d29480 u217088 alloc=53*4096.c
+.7pcpu-alloc: .c[0] .c0 .c[0] .c1 .c[0] .c2 .c[0] .c3 .c[0] .c4 .c[0] .c5 .c[0] .c6 .c[0] .c7 .c
+.6Detected VIPT I-cache on CPU0
+.4CPU features: SYS_ID_AA64PFR1_EL1[11:8]: already set to 0
+.6CPU features: detected: GICv3 CPU interface
+.6CPU features: kernel page table isolation forced ON by KASLR
+.6CPU features: detected: Kernel page table isolation (KPTI)
+.6CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+.6alternatives: applying boot alternatives
+.5Kernel command line:  console=tty0 root=/dev/ram rcupdate.rcu_expedited=1 transparent_hugepage=never 8250.nr_uarts=2 vmalloc=400M swiotlb=noforce log_buf_len=2m firmware_class.path=/vendor/firmware pelt=8 console=tty0 root=/dev/ram loop.max_part=7 mtk_p.5Unknown kernel command line parameters "vmalloc=400M pelt=8 usb2jtag_mode=0 bootopt=64S3,32N2,64N2 region_ver=W10 buildvariant=user vivolog_flag=0 tier=0 bbk_dp=0 rtc_reset=0 product_state=0 lcm_software_id=0x22 lcm_imei=0808050e60000209060011840d00006c.6printk: log buffer data + meta data: 2097152 + 7340032 = 9437184 bytes
+.6printk: early log buf free: 118048(90%)
+.6Dentry cache hash table entries: 2097152 (order: 12, 16777216 bytes, linear)
+.6Inode-cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+.6Built 1 zonelists, mobility grouping on.  Total pages: 3145728
+.6mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+.6stackdepot: allocating hash table via alloc_large_system_hash
+.6stackdepot hash table entries: 1048576 (order: 12, 16777216 bytes, linear)
+.6stackdepot: allocating space for 8192 stack pools via memblock
+.6SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+.6rcu: Preemptible hierarchical RCU implementation.
+.6rcu: 	RCU event tracing is enabled.
+.6rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=8.
+.6rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+.6	All grace periods are expedited (rcu_expedited).
+.6	Trampoline variant of Tasks RCU enabled.
+.6	Tracing variant of Tasks RCU enabled.
+.6rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+.6rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+.6RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+.6NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+.6GICv3: 864 SPIs implemented
+.6GICv3: 0 Extended SPIs implemented
+.6Root IRQ handler: gic_handle_irq
+.6GICv3: GICv3 features: 16 PPIs
+.6GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+.6GICv3: CPU0: found redistributor 0 region 0:0x000000000c040000
+.6GICv3: GIC: PPI partition interrupt-partition-0[0] { .c/cpus/cpu@000[0] .c/cpus/cpu@001[1] .c/cpus/cpu@002[2] .c/cpus/cpu@003[3] MIRROR:192
+.c}
+.6GICv3: GIC: PPI partition interrupt-partition-1[1] { .c/cpus/cpu@100[4] .c/cpus/cpu@101[5] .c/cpus/cpu@102[6] .c/cpus/cpu@200[7] .c}
+.6rcu: srcu_init: Setting srcu_struct sizes based on contention.
+.6clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+.6arch_timer: cp15 timer running at 13.00MHz (virt).
+.6clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x2ff89eacb, max_idle_ns: 440795202429 ns
+.6sched_clock: 56 bits at 13MHz, resolution 76ns, wraps every 4398046511101ns
+.6kfence: initialized - using 524288 bytes for 63 objects at 0x(____ptrval____)-0x(____ptrval____)
+.6Calibrating delay loop (skipped), value calculated using timer frequency.. .c26.00 BogoMIPS (lpj=52000)
+.6pid_max: default: 32768 minimum: 301
+.6landlock: Up and running.
+.6SELinux:  Initializing.
+.6LSM support for eBPF active
+.6Mount-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+.6Mountpoint-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+.6VFS: Finished mounting rootfs on nullfs
+.6rcu: Hierarchical SRCU implementation.
+.6rcu: 	Max phase no-delay instances is 1000.
+.6Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+.6dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+.6EFI services will not be available.
+.6smp: Bringing up secondary CPUs ...
+.6Detected VIPT I-cache on CPU1
+.6GICv3: CPU1: found redistributor 100 region 0:0x000000000c060000
+.6CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+.6Detected VIPT I-cache on CPU2
+.6GICv3: CPU2: found redistributor 200 region 0:0x000000000c080000
+.6CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+.6Detected VIPT I-cache on CPU3
+.6GICv3: CPU3: found redistributor 300 region 0:0x000000000c0a0000
+.6CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+.6CPU features: detected: Spectre-v4
+.6CPU features: detected: Spectre-BHB
+.6CPU features: detected: Broken broadcast TLBI completion
+.6CPU features: detected: SSBS not fully self-synchronizing
+.6Detected PIPT I-cache on CPU4
+.6GICv3: CPU4: found redistributor 400 region 0:0x000000000c0c0000
+.6CPU4: Booted secondary processor 0x0000000400 [0x411fd411]
+.6Detected PIPT I-cache on CPU5
+.6GICv3: CPU5: found redistributor 500 region 0:0x000000000c0e0000
+.6CPU5: Booted secondary processor 0x0000000500 [0x411fd411]
+.6Detected PIPT I-cache on CPU6
+.6GICv3: CPU6: found redistributor 600 region 0:0x000000000c100000
+.6CPU6: Booted secondary processor 0x0000000600 [0x411fd411]
+.6Detected PIPT I-cache on CPU7
+.6GICv3: CPU7: found redistributor 700 region 0:0x000000000c120000
+.6CPU7: Booted secondary processor 0x0000000700 [0x411fd411]
+.6smp: Brought up 1 node, 8 CPUs
+.6SMP: Total of 8 processors activated.
+.6CPU: All CPU(s) started at EL1
+.6CPU features: detected: 32-bit EL0 Support
+.6CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+.6CPU features: detected: Common not Private translations
+.6CPU features: detected: CRC32 instructions
+.6CPU features: detected: Data cache clean to Point of Persistence
+.6CPU features: detected: RCpc load-acquire (LDAPR)
+.6CPU features: detected: LSE atomic instructions
+.6CPU features: detected: Privileged Access Never
+MIRROR:256
+.6CPU features: detected: PMUv3
+.6CPU features: detected: RAS Extension Support
+.6CPU features: detected: XNX
+.6CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+.6alternatives: applying system-wide alternatives
+.6CPU features: detected: Hardware dirty bit management on CPU4-7
+.6Memory: 10896816K/12582912K available (20096K kernel code, 2654K rwdata, 9228K rodata, 4992K init, 712K bss, 1106096K reserved, 573440K cma-reserved)
+.6devtmpfs: initialized
+.6posixtimers hash table entries: 4096 (order: 4, 65536 bytes, linear)
+.6futex hash table entries: 2048 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+.623280 pages in range for non-PLT usage.6514800 pages in range for PLT usagemarker writer: permanent mapping armed
+marker writer built-in init
+.6NET: Registered PF_NETLINK/PF_ROUTE protocol family
+.6DMA: preallocated 2048 KiB GFP_KERNEL pool for atomic allocations
+.6DMA: preallocated 2048 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+.6audit: initializing netlink subsys (disabled)
+.5audit: type=2000 audit(0.088:1): state=initialized audit_enabled=0 res=1
+.6ramoops: using module parameters
+.6pstore: Using crash dump compression: deflate
+.6printk: legacy console [ramoops-1] enabled
+.6pstore: Registered ramoops as persistent store backend
+.6ramoops: using 0xe0000@0x48090000, ecc: 0
+.6thermal_sys: Registered thermal governor 'bang_bang'.6thermal_sys: Registered thermal governor 'step_wise'.6thermal_sys: Registered thermal governor 'user_space'.6thermal_sys: Registered thermal governor 'power_allocator'.6cpuidle: using governor menu
+.6hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+.6ASID allocator initialised with 32768 entries
+.6XAGA-SCPSYS: driver init enter
+.6XAGA-SCPSYS: driver init ret=0
+.6Serial: AMBA PL011 UART driver
+.3OF: /hardware_boards_version: could not get #gpio-cells for /soc/dvfsrc@1c00f000/opp4
+.3OF: /ccu_rproc@1b080000: could not find phandle 196640
+.3OF: /soc/pda@1a100000: could not find phandle 262955
+.3OF: /soc/dispsys_config@14000000: could not find phandle 196639
+.3OF: /soc/disp_ovl@14002000: could not find phandle 262151
+.3OF: /soc/disp_ovl@14003000: could not find phandle 262152
+.3OF: /soc/disp_ovl@14004000: could not find phandle 262153
+.3OF: /soc/disp_rdma@14006000: could not find phandle 262156
+.3OF: /soc/disp_rdma@1401c000: could not find phandle 262181
+.3OF: /soc/disp_ovl@14402000: could not find phandle 262791
+.3OF: /soc/disp_ovl@14403000: could not find phandle 262792
+.3OF: /soc/disp_ovl@14404000: could not find phandle 262793
+.3OF: /soc/disp_rdma@14406000: could not find phandle 262796
+.3OF: /soc/disp_rdma@1441c000: could not find phandle 262821
+.3OF: /soc/imgsys_fw@15000000: could not find phandle 196617
+.3OF: /soc/vdec@16000000: could not find phandle 262272
+.3OF: /soc/vdec_fmt@16005000: could not find phandle 262336
+.3OF: /soc/venc@17020000: could not find phandle 262368
+.3OF: /soc/jpgenc@17030000: could not find phandle 262375
+.3OF: /soc/jpgenc@17830000: could not find phandle 262407
+.3OF: /soc/mdp@1f000000: could not find phandle 262208
+.3OF: /soc/mml_rdma0@1f803000: could not find phandle 262240
+.3OF: /soc/mml_rdma1@1f804000: could not find phandle 262241
+.3OF: /soc/mml_wrot0@1f80f000: could not find phandle 262242
+.3OF: /soc/mml_wrot1@1f810000: could not find phandle 262243
+.3OF: /soc/mml_wrot2@1f815000: could not find phandle 262247
+.3OF: /soc/mml_wrot3@1f816000: could not find phandle 262248
+.6/soc/typec_mux_switch: Fixed dependency cycle(s) with /soc/i2c@11280000/mt6375@34/tcpc
+.6/soc/i2c@11280000/mt6375@34/tcpc: Fixed dependency cycle(s) with /soc/typec_mux_switch
+.6/soc/i2c@11280000/mt6375@34/auxadc: Fixed dependency cycle(s) with /soc/i2c@11280000/mt6375@34/auxadc
+.6/soc/i2c@11280000/mt6375@34/mtk_gauge: Fixed dependency cycle(s) with /soc/i2c@11280000/mt6375@34/mtk_gauge
+.6/soc/gce@1e980000: Fixed dependency cycle(s) with /soc/gce@1e980000
+MIRROR:320
+.6/soc/gce@1e990000: Fixed dependency cycle(s) with /soc/gce@1e990000
+.6/soc/dsi@14017000/panel1@0: Fixed dependency cycle(s) with /soc/dsi@14017000
+.6/soc/dsi@14017000: Fixed dependency cycle(s) with /soc/dsi@14017000/panel1@0
+.5clk_mt6895_top_probe init begin
+.5clk_mt6895_top_probe init end
+.5clk_mt6895_pll_registration init begin
+.5clk_mt6895_pll_registration init end
+.5clk_mt6895_peri_grp_probe: 11036000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11036000.syscon init end
+.5clk_mt6895_peri_grp_probe: 11203e00.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11203e00.syscon init end
+.5clk_mt6895_peri_grp_probe: 11213e00.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11213e00.syscon init end
+.5clk_mt6895_peri_grp_probe: 11282000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11282000.syscon init end
+.5clk_mt6895_peri_grp_probe: 11d07000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11d07000.syscon init end
+.5clk_mt6895_peri_grp_probe: 11f41000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 11f41000.syscon init end
+.5clk_mt6895_pll_registration init begin
+.5clk_mt6895_pll_registration init end
+.5clk_mt6895_pll_registration init begin
+.5clk_mt6895_pll_registration init end
+.5clk_mt6895_vlp_ck_probe init begin
+.5clk_mt6895_vlp_ck_probe init end
+.5clk_mt6895_peri_grp_probe: 112b8000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 112b8000.syscon init end
+.5clk_mt6895_peri_grp_probe: 112bc000.syscon init begin
+.5clk_mt6895_peri_grp_probe: 112bc000.syscon init end
+.6/extcon_usb: Fixed dependency cycle(s) with /soc/usb0@11201000
+.6/soc/usb0@11201000: Fixed dependency cycle(s) with /extcon_usb
+.3OF: /cam_raw_a@1a030000: could not find phandle 262656
+.3OF: /cam_yuv_a@1a050000: could not find phandle 262688
+.3OF: /cam_raw_b@1a070000: could not find phandle 263008
+.3OF: /cam_yuv_b@1a090000: could not find phandle 263072
+.3OF: /cam_raw_c@1a0b0000: could not find phandle 263040
+.3OF: /cam_yuv_c@1a0d0000: could not find phandle 263104
+.6/mtk_composite_v4l2_1: Fixed dependency cycle(s) with /soc/i2c@11281000/ocp81373@63/ocp81373_flash@1
+.6/soc/i2c@11281000/ocp81373@63/ocp81373_flash@1: Fixed dependency cycle(s) with /mtk_composite_v4l2_1
+.6/mtk_composite_v4l2_1: Fixed dependency cycle(s) with /soc/i2c@11281000/ocp81373@63/ocp81373_flash@0
+.6/soc/i2c@11281000/ocp81373@63/ocp81373_flash@0: Fixed dependency cycle(s) with /mtk_composite_v4l2_1
+.6/mtk_composite_v4l2_2: Fixed dependency cycle(s) with /soc/i2c@11d03000/camera_ois_main@48
+.6/soc/i2c@11d03000/camera_ois_main@48: Fixed dependency cycle(s) with /mtk_composite_v4l2_2
+.6/mtk_composite_v4l2_2: Fixed dependency cycle(s) with /soc/i2c@11d03000/camera_af_main@0b
+.6/soc/i2c@11d03000/camera_af_main@0b: Fixed dependency cycle(s) with /mtk_composite_v4l2_2
+.6/soc/i2c@11d03000/sensor0@1a: Fixed dependency cycle(s) with /seninf_top@1a010000/seninf_csi_port_0
+.6/seninf_top@1a010000/seninf_csi_port_0: Fixed dependency cycle(s) with /soc/i2c@11d03000/sensor0@1a
+.6/soc/i2c@11d05000/sensor1@10: Fixed dependency cycle(s) with /seninf_top@1a010000/seninf_csi_port_1
+.6/seninf_top@1a010000/seninf_csi_port_1: Fixed dependency cycle(s) with /soc/i2c@11d05000/sensor1@10
+.6/soc/i2c@11d01000/sensor2@2b: Fixed dependency cycle(s) with /seninf_top@1a010000/seninf_csi_port_2
+.6/seninf_top@1a010000/seninf_csi_port_2: Fixed dependency cycle(s) with /soc/i2c@11d01000/sensor2@2b
+.3OF: /camsv1@1a110000: could not find phandle 262562
+.3OF: /camsv2@1a111000: could not find phandle 262564
+.3OF: /camsv3@1a112000: could not find phandle 262592
+.3OF: /camsv4@1a113000: could not find phandle 262593
+.3OF: /camsv5@1a114000: could not find phandle 262563
+.3OF: /camsv6@1a115000: could not find phandle 262565
+.3OF: /camsv7@1a116000: could not find phandle 262600
+.3OF: /camsv8@1a117000: could not find phandle 262601
+.3OF: /camsv9@1a180000: could not find phandle 262572
+.3OF: /camsv10@1a181000: could not find phandle 262573
+.3OF: /camsv11@1a182000: could not find phandle 262602
+.3OF: /camsv12@1a183000: could not find phandle 262603
+.3OF: /camsv13@1a184000: could not find phandle 262580
+MIRROR:384
+.3OF: /camsv14@1a185000: could not find phandle 262581
+.3OF: /camsv15@1a186000: could not find phandle 262604
+.3OF: /camsv16@1a187000: could not find phandle 262605
+.3OF: /mraw1@1a130000: could not find phandle 262945
+.3OF: /mraw2@1a140000: could not find phandle 262977
+.3OF: /mraw3@1a150000: could not find phandle 262950
+.3OF: /mraw4@1a160000: could not find phandle 262982
+.3of_clk_src_onecell_get: invalid clock index 277
+.3of_clk_src_onecell_get: invalid clock index 14
+.3of_clk_src_onecell_get: invalid clock index 31
+.3of_clk_src_onecell_get: invalid clock index 2
+.3of_clk_src_onecell_get: invalid clock index 2
+.3of_clk_src_onecell_get: invalid clock index 2
+.3of_clk_src_onecell_get: invalid clock index 7
+.3of_clk_src_onecell_get: invalid clock index 1
+.3of_clk_src_onecell_get: invalid clock index 1
+.3of_clk_src_onecell_get: invalid clock index 1
+.3of_clk_src_onecell_get: invalid clock index 48
+.3of_clk_src_onecell_get: invalid clock index 6
+.3of_clk_src_onecell_get: invalid clock index 2
+.5[          afe_afe: NULL]
+.5[          afe_22m: NULL]
+.5[          afe_24m: NULL]
+.5[  afe_apll2_tuner: NULL]
+.5[   afe_apll_tuner: NULL]
+.5[       afe_tdm_ck: NULL]
+.5[          afe_adc: NULL]
+.5[          afe_dac: NULL]
+.5[   afe_dac_predis: NULL]
+.5[          afe_tml: NULL]
+.5[          afe_nle: NULL]
+.5[afe_general3_asrc: NULL]
+.5[afe_connsys_i2s_asrc: NULL]
+.5[afe_general1_asrc: NULL]
+.5[afe_general2_asrc: NULL]
+.5[    afe_dac_hires: NULL]
+.5[    afe_adc_hires: NULL]
+.5[afe_adc_hires_tml: NULL]
+.5[    afe_adda6_adc: NULL]
+.5[afe_adda6_adc_hires: NULL]
+.5[      afe_3rd_dac: NULL]
+.5[afe_3rd_dac_predis: NULL]
+.5[  afe_3rd_dac_tml: NULL]
+.5[afe_3rd_dac_hires: NULL]
+.5[    afe_i2s5_bclk: NULL]
+.5[    afe_i2s6_bclk: NULL]
+.5[    afe_i2s7_bclk: NULL]
+.5[    afe_i2s8_bclk: NULL]
+.5[    afe_i2s9_bclk: NULL]
+.5[afe_etdm_in0_bclk: NULL]
+.5[afe_etdm_out0_bclk: NULL]
+.5[    afe_i2s1_bclk: NULL]
+.5[    afe_i2s2_bclk: NULL]
+.5[    afe_i2s3_bclk: NULL]
+.5[    afe_i2s4_bclk: NULL]
+.5[afe_etdm_in1_bclk: NULL]
+.5[afe_etdm_out1_bclk: NULL]
+.5[    mminfra_gce_d: NULL]
+.5[    mminfra_gce_m: NULL]
+.5[      mminfra_smi: NULL]
+.5[  mminfra_gce_26m: NULL]
+.5[        img_larb9: NULL]
+.5[        img_traw0: NULL]
+.5[        img_traw1: NULL]
+MIRROR:448
+.5[   img_vcore_gals: NULL]
+.5[         img_dip0: NULL]
+.5[         img_wpe0: NULL]
+.5[          img_ipe: NULL]
+.5[         img_wpe1: NULL]
+.5[         img_wpe2: NULL]
+.5[     img_adl_larb: NULL]
+.5[     img_adl_top0: NULL]
+.5[     img_adl_top1: NULL]
+.5[         img_gals: NULL]
+.5[dip_nr_dip1_larb15: NULL]
+.5[dip_nr_dip1_dip_nr: NULL]
+.5[          ipe_dpe: NULL]
+.5[         ipe_fdvt: NULL]
+.5[           ipe_me: NULL]
+.5[       ipesys_top: NULL]
+.5[   ipe_smi_larb12: NULL]
+.5[ cam_m_larb13_con: NULL]
+.5[ cam_m_larb14_con: NULL]
+.5[    cam_m_cam_con: NULL]
+.5[cam_m_cam_suba_con: NULL]
+.5[cam_m_cam_subb_con: NULL]
+.5[cam_m_cam_subc_con: NULL]
+.5[cam_m_cam_mraw_con: NULL]
+.5[  cam_m_camtg_con: NULL]
+.5[ cam_m_seninf_con: NULL]
+.5[cam_m_gcamsva_con: NULL]
+.5[cam_m_gcamsvb_con: NULL]
+.5[cam_m_gcamsvc_con: NULL]
+.5[cam_m_gcamsvd_con: NULL]
+.5[cam_m_gcamsve_con: NULL]
+.5[cam_m_gcamsvf_con: NULL]
+.5[cam_m_gcamsvg_con: NULL]
+.5[cam_m_gcamsvh_con: NULL]
+.5[cam_m_gcamsvi_con: NULL]
+.5[cam_m_gcamsvj_con: NULL]
+.5[  cam_m_camsv_con: NULL]
+.5[cam_m_camsv_cq_a_con: NULL]
+.5[cam_m_camsv_cq_b_con: NULL]
+.5[cam_m_camsv_cq_c_con: NULL]
+.5[    cam_m_adl_con: NULL]
+.5[    cam_m_asg_con: NULL]
+.5[   cam_m_pda0_con: NULL]
+.5[   cam_m_pda1_con: NULL]
+.5[   cam_m_pda2_con: NULL]
+.5[cam_m_fake_eng_con: NULL]
+.5[cam_m_cam2mm0_gcon: NULL]
+.5[cam_m_cam2mm1_gcon: NULL]
+.5[cam_m_cam2sys_gcon: NULL]
+.5[     cam_mr_larbx: NULL]
+.5[     cam_mr_camtg: NULL]
+.5[     cam_mr_mraw0: NULL]
+.5[     cam_mr_mraw1: NULL]
+.5[     cam_mr_mraw2: NULL]
+.5[     cam_mr_mraw3: NULL]
+.5[      cam_mr_pda0: NULL]
+.5[      cam_mr_pda1: NULL]
+.5[     cam_ra_larbx: NULL]
+.5[       cam_ra_cam: NULL]
+.5[     cam_ra_camtg: NULL]
+.5[     cam_rb_larbx: NULL]
+.5[       cam_rb_cam: NULL]
+.5[     cam_rb_camtg: NULL]
+.5[     cam_rc_larbx: NULL]
+MIRROR:512
+.5[       cam_rc_cam: NULL]
+.5[     cam_rc_camtg: NULL]
+.5[       mdp_mutex0: NULL]
+.5[      mdp_apb_bus: NULL]
+.5[         mdp_smi0: NULL]
+.5[        mdp_rdma0: NULL]
+.5[          mdp_fg0: NULL]
+.5[         mdp_hdr0: NULL]
+.5[         mdp_aal0: NULL]
+.5[         mdp_rsz0: NULL]
+.5[       mdp_tdshp0: NULL]
+.5[       mdp_color0: NULL]
+.5[        mdp_wrot0: NULL]
+.5[    mdp_fake_eng0: NULL]
+.5[   mdp_dli_async0: NULL]
+.5[   mdp_dli_async1: NULL]
+.5[        mdp_rdma1: NULL]
+.5[          mdp_fg1: NULL]
+.5[         mdp_hdr1: NULL]
+.5[         mdp_aal1: NULL]
+.5[         mdp_rsz1: NULL]
+.5[       mdp_tdshp1: NULL]
+.5[       mdp_color1: NULL]
+.5[        mdp_wrot1: NULL]
+.5[         mdp_rsz2: NULL]
+.5[        mdp_wrot2: NULL]
+.5[   mdp_dlo_async0: NULL]
+.5[         mdp_rsz3: NULL]
+.5[        mdp_wrot3: NULL]
+.5[   mdp_dlo_async1: NULL]
+.5[   mdp_hre_mdpsys: NULL]
+.5[  mdp1_mdp_mutex0: NULL]
+.5[     mdp1_apb_bus: NULL]
+.5[        mdp1_smi0: NULL]
+.5[   mdp1_mdp_rdma0: NULL]
+.5[     mdp1_mdp_fg0: NULL]
+.5[    mdp1_mdp_hdr0: NULL]
+.5[    mdp1_mdp_aal0: NULL]
+.5[    mdp1_mdp_rsz0: NULL]
+.5[  mdp1_mdp_tdshp0: NULL]
+.5[  mdp1_mdp_color0: NULL]
+.5[   mdp1_mdp_wrot0: NULL]
+.5[mdp1_mdp_fake_eng0: NULL]
+.5[mdp1_mdp_dli_async0: NULL]
+.5[mdp1_mdp_dli_async1: NULL]
+.5[   mdp1_mdp_rdma1: NULL]
+.5[     mdp1_mdp_fg1: NULL]
+.5[    mdp1_mdp_hdr1: NULL]
+.5[    mdp1_mdp_aal1: NULL]
+.5[    mdp1_mdp_rsz1: NULL]
+.5[  mdp1_mdp_tdshp1: NULL]
+.5[  mdp1_mdp_color1: NULL]
+.5[   mdp1_mdp_wrot1: NULL]
+.5[    mdp1_mdp_rsz2: NULL]
+.5[   mdp1_mdp_wrot2: NULL]
+.5[mdp1_mdp_dlo_async0: NULL]
+.5[    mdp1_mdp_rsz3: NULL]
+.5[   mdp1_mdp_wrot3: NULL]
+.5[mdp1_mdp_dlo_async1: NULL]
+.5[  mdp1_hre_mdpsys: NULL]
+.5[  mm0_disp_mutex0: NULL]
+.5[    mm0_disp_ovl0: NULL]
+.5[  mm0_disp_merge0: NULL]
+.5[mm0_disp_fake_eng0: NULL]
+MIRROR:576
+.5[   mm0_inlinerot0: NULL]
+.5[   mm0_disp_wdma0: NULL]
+.5[mm0_disp_fake_eng1: NULL]
+.5[    mm0_disp_dpi0: NULL]
+.5[mm0_disp_ovl0_2l_nw: NULL]
+.5[   mm0_disp_rdma0: NULL]
+.5[   mm0_disp_rdma1: NULL]
+.5[mm0_disp_dli_async0: NULL]
+.5[mm0_disp_dli_async1: NULL]
+.5[mm0_disp_dli_async2: NULL]
+.5[mm0_disp_dlo_async0: NULL]
+.5[mm0_disp_dlo_async1: NULL]
+.5[mm0_disp_dlo_async2: NULL]
+.5[    mm0_disp_rsz0: NULL]
+.5[  mm0_disp_color0: NULL]
+.5[  mm0_disp_ccorr0: NULL]
+.5[  mm0_disp_ccorr1: NULL]
+.5[    mm0_disp_aal0: NULL]
+.5[  mm0_disp_gamma0: NULL]
+.5[mm0_disp_postmask0: NULL]
+.5[ mm0_disp_dither0: NULL]
+.5[     mm0_disp_cm0: NULL]
+.5[    mm0_disp_spr0: NULL]
+.5[mm0_disp_dsc_wrap0: NULL]
+.5[     mm0_fmm_clk0: NULL]
+.5[mm0_disp_ufbc_wdma0: NULL]
+.5[   mm0_disp_wdma1: NULL]
+.5[   mm0_fmm_dp_clk: NULL]
+.5[      mm0_apb_bus: NULL]
+.5[  mm0_disp_tdshp0: NULL]
+.5[    mm0_disp_c3d0: NULL]
+.5[    mm0_disp_y2r0: NULL]
+.5[     mm0_mdp_aal0: NULL]
+.5[  mm0_disp_chist0: NULL]
+.5[  mm0_disp_chist1: NULL]
+.5[ mm0_disp_ovl0_2l: NULL]
+.5[mm0_disp_dli_async3: NULL]
+.5[mm0_disp_dlo_async3: NULL]
+.5[ mm0_disp_ovl1_2l: NULL]
+.5[mm0_disp_ovl1_2l_nw: NULL]
+.5[   mm0_smi_common: NULL]
+.5[          mm0_clk: NULL]
+.5[       mm0_dp_clk: NULL]
+.5[      mm0_sig_emi: NULL]
+.5[  mm1_disp_mutex0: NULL]
+.5[    mm1_disp_ovl0: NULL]
+.5[  mm1_disp_merge0: NULL]
+.5[mm1_disp_fake_eng0: NULL]
+.5[   mm1_inlinerot0: NULL]
+.5[   mm1_disp_wdma0: NULL]
+.5[mm1_disp_fake_eng1: NULL]
+.5[    mm1_disp_dpi0: NULL]
+.5[mm1_disp_ovl0_2l_nw: NULL]
+.5[   mm1_disp_rdma0: NULL]
+.5[   mm1_disp_rdma1: NULL]
+.5[mm1_disp_dli_async0: NULL]
+.5[mm1_disp_dli_async1: NULL]
+.5[mm1_disp_dli_async2: NULL]
+.5[mm1_disp_dlo_async0: NULL]
+.5[mm1_disp_dlo_async1: NULL]
+.5[mm1_disp_dlo_async2: NULL]
+.5[    mm1_disp_rsz0: NULL]
+.5[  mm1_disp_color0: NULL]
+.5[  mm1_disp_ccorr0: NULL]
+MIRROR:640
+.5[  mm1_disp_ccorr1: NULL]
+.5[    mm1_disp_aal0: NULL]
+.5[  mm1_disp_gamma0: NULL]
+.5[mm1_disp_postmask0: NULL]
+.5[ mm1_disp_dither0: NULL]
+.5[     mm1_disp_cm0: NULL]
+.5[    mm1_disp_spr0: NULL]
+.5[mm1_disp_dsc_wrap0: NULL]
+.5[     mm1_fmm_clk0: NULL]
+.5[mm1_disp_ufbc_wdma0: NULL]
+.5[   mm1_disp_wdma1: NULL]
+.5[   mm1_fmm_dp_clk: NULL]
+.5[      mm1_apb_bus: NULL]
+.5[  mm1_disp_tdshp0: NULL]
+.5[    mm1_disp_c3d0: NULL]
+.5[    mm1_disp_y2r0: NULL]
+.5[     mm1_mdp_aal0: NULL]
+.5[  mm1_disp_chist0: NULL]
+.5[  mm1_disp_chist1: NULL]
+.5[ mm1_disp_ovl0_2l: NULL]
+.5[mm1_disp_dli_async3: NULL]
+.5[mm1_disp_dlo_async3: NULL]
+.5[ mm1_disp_ovl1_2l: NULL]
+.5[mm1_disp_ovl1_2l_nw: NULL]
+.5[   mm1_smi_common: NULL]
+.5[          mm1_clk: NULL]
+.5[       mm1_dp_clk: NULL]
+.5[      mm1_sig_emi: NULL]
+.5[  vde1_larb1_cken: NULL]
+.5[    vde1_lat_cken: NULL]
+.5[  vde1_lat_active: NULL]
+.5[vde1_lat_cken_eng: NULL]
+.5[vde1_mini_mdp_cken: NULL]
+.5[   vde1_vdec_cken: NULL]
+.5[ vde1_vdec_active: NULL]
+.5[vde1_vdec_cken_eng: NULL]
+.5[  vde2_larb1_cken: NULL]
+.5[    vde2_lat_cken: NULL]
+.5[  vde2_lat_active: NULL]
+.5[vde2_lat_cken_eng: NULL]
+.5[   vde2_vdec_cken: NULL]
+.5[ vde2_vdec_active: NULL]
+.5[vde2_vdec_cken_eng: NULL]
+.5[   ven1_cke0_larb: NULL]
+.5[   ven1_cke1_venc: NULL]
+.5[ ven1_cke2_jpgenc: NULL]
+.5[ ven1_cke3_jpgdec: NULL]
+.5[ven1_cke4_jpgdec_c1: NULL]
+.5[   ven1_cke5_gals: NULL]
+.5[ven1_cke6_gals_sram: NULL]
+.5[   ven2_cke0_larb: NULL]
+.5[   ven2_cke1_venc: NULL]
+.5[ ven2_cke2_jpgenc: NULL]
+.5[ ven2_cke3_jpgdec: NULL]
+.5[ven2_cke4_jpgdec_c1: NULL]
+.5[   ven2_cke5_gals: NULL]
+.5[ven2_cke6_gals_sram: NULL]
+.4set_genpd_notify(): of_genpd_add_device(-2)
+.3pd-0 is err
+.5clk_dbg_mt6895_probe start
+.6iommu: Default domain type: Translated
+.6iommu: DMA domain TLB invalidation policy: strict mode
+.5SCSI subsystem initialized
+.6usbcore: registered new interface driver usbfs
+MIRROR:704
+.6usbcore: registered new interface driver hub
+.6usbcore: registered new device driver usb
+.6mc: Linux media interface: v0.10
+.6videodev: Linux video capture interface: v2.00
+.6EDAC MC: Ver: 3.0.0
+.6scmi_core: SCMI protocol bus registered
+.6Advanced Linux Sound Architecture Driver Initialized.
+.6clocksource: Switched to clocksource arch_sys_counter
+.5VFS: Disk quotas dquot_6.6.0
+.6VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+.6NET: Registered PF_INET protocol family
+.6IP idents hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+.6tcp_listen_portaddr_hash hash table entries: 8192 (order: 5, 131072 bytes, linear)
+.6Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+.6TCP established hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+.6TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+.6TCP: Hash tables configured (established 131072 bind 65536)
+.6UDP hash table entries: 8192 (order: 7, 524288 bytes, linear)
+.6NET: Registered PF_UNIX/PF_LOCAL protocol family
+.6NET: Registered PF_XDP protocol family
+.6PCI: CLS 0 bytes, default 64
+.6Trying to unpack rootfs image as initramfs...
+.6kvm [1]: HYP mode not available
+.5Initialise system trusted keyrings
+.6workingset: timestamp_bits=46 (anon: 41) max_order=22 bucket_order=0 (anon: 0)
+.6Memory allocation profiling is not supported!
+.6fuse: init (API version 7.46)
+.5Key type asymmetric registered
+.5Asymmetric key parser 'x509' registered
+.6Block layer SCSI generic (bsg) driver version 0.4 loaded (major 239)
+.6io scheduler mq-deadline registered
+.6io scheduler kyber registered
+.6io scheduler bfq registered
+.5get clk [0]: clk26m ok
+.6Serial: 8250/16550 driver, 2 ports, IRQ sharing disabled
+.611001000.serial: ttyS0 MMIO32:0x0000000011001000 (irq = 174, base_baud = 1625000) is a ST16650V2
+.6brd: module loaded
+.6loop: module loaded
+spmi-mtk 1c804000.spmi: [PMIF]:failed to get clock: -2
+spmi-mtk 1c804000.spmi: [SPMIMST]:failed to get clock: -2
+spmi-mtk 1c804000.spmi: [SPMIMST]:failed to get clock: -2
+mtk-spmi-pmic-debug 1c804000.spmi:mt6319@6:extbuck_debug: success to create 1c804000.spmi:mt6319@6:extbuck_debug slave-6 sysfs file
+mtk-spmi-pmic 0-06: probe chip id=0x15 done
+mtk-spmi-pmic-debug 1c804000.spmi:mt6319@7:extbuck_debug: success to create 1c804000.spmi:mt6319@7:extbuck_debug slave-7 sysfs file
+mtk-spmi-pmic 0-07: probe chip id=0x15 done
+spmi spmi-0: node /spmi@1c804000/mtee_svp err (-22) does not have 'reg' property
+spmi-mtk-mpu 1c804900.spmi_pmif_mpu: PMIC_ALL_RGN_EN=0x8df3d7ff
+spmi-mtk-mpu 1c804900.spmi_pmif_mpu: PMIC_ALL_RGN_EN=0x8fffffff, setting:0x20c2800
+.6wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+.6wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+.6tun: Universal TUN/TAP device driver, 1.6
+.6usbcore: registered new interface driver uas
+.6usbcore: registered new interface driver usb-storage
+.6usbcore: registered new interface driver xpad
+.6usbcore: registered new interface driver uvcvideo
+mtk-wdt 1c007000.watchdog: Watchdog enabled (timeout=31 sec, nowayout=0)
+.6device-mapper: uevent: version 1.0.3
+.6device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+.6SMCCC: SOC_ID: ARCH_SOC_ID not implemented, skipping ....
+.6hid: raw HID events driver (C) Jiri Kosina
+.6usbcore: registered new interface driver usbhid
+.6usbhid: USB HID core driver
+.6ashmem: initialized
+.6dramc_probe: module probe.
+MIRROR:768
+.6dramc_probe: dram_type(9),support_ch_cnt(4),ch_cnt(4),rk_cnt(2),mr_cnt(4),freq_cnt(9),mr4(false)
+.6dramc_probe: mr7700(0)
+.6dramc_probe: mr1025(0)
+.6dramc_probe: mr10008(0)
+.6dramc_probe: mr2(400)
+.6dramc_probe: fmeter_version(1)
+.6dramc_probe: DRAM data type = 9
+.6dramc_probe: DRAM data rate = 3200
+.6hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+.6usbcore: registered new interface driver snd-usb-audio
+.6GACT probability NOT on
+.6Mirror/redirect action on
+.6u32 classifier
+.6    input device check on
+.6    Actions configured
+.4nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+Please contact the netfilter-devel mailing list if you still need this.
+.4The pptp conntrack helper is scheduled for removal.
+Please contact the netfilter-devel mailing list if you still need this.
+.6xt_time: kernel timezone is -0000
+.6ipip: IPv4 and MPLS over IPv4 tunneling driver
+.6gre: GRE over IPv4 demultiplexer driver
+.6ip_gre: GRE over IPv4 tunneling driver
+.6IPv4 over IPsec tunneling driver
+.6Initializing XFRM netlink socket
+.6IPsec XFRM device driver
+.6NET: Registered PF_INET6 protocol family
+.6Segment Routing with IPv6
+.6In-situ OAM (IOAM) with IPv6
+.6mip6: Mobile IPv6
+.6sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+.6ip6_gre: GRE over IPv6 tunneling driver
+.6NET: Registered PF_PACKET protocol family
+.4PFKEY is deprecated and scheduled to be removed in 2027, please contact the netdev mailing list
+.6NET: Registered PF_KEY protocol family
+.6NET: Registered PF_VSOCK protocol family
+.6sched_proxy_exec: enabled
+.6registered taskstats version 1
+.5Loading compiled-in X.509 certificates
+.5Loaded X.509 cert 'Build time autogenerated kernel key: 2fbb4175b462277bf10dc0f9aba2806604192964'
+.3Problem parsing in-kernel X.509 certificate list
+.6page_owner is disabled
+.4------------[ cut here ]------------
+.4Debug warning: early ioremap leak of 1 areas detected.
+please boot with early_ioremap_debug and report the dmesg.
+.4WARNING: mm/early_ioremap.c:105 at check_early_ioremap_leak+0x64/0x70, CPU#6: swapper/0/1
+Modules linked in:.c
+CPU: 6 UID: 0 PID: 1 Comm: swapper/0 Not tainted 7.3.0-z8+ #12 PREEMPT  e8d246c9b8ba628c3b0890c8b07b301175d12e50
+Hardware name: MT6896Z/CZA (DT)
+pstate: 60400005 (nZCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+pc : check_early_ioremap_leak+0x64/0x70
+lr : check_early_ioremap_leak+0x64/0x70
+sp : ffffffc08008bab0
+x29: ffffffc08008bab0.c x28: 0000000000000000.c x27: 0000000000000000.c
+x26: 0000000000000000.c x25: 0000000000000000.c x24: 0000000000000000.c
+x23: ffffffdea4da3000.c x22: 0000000000000000.c x21: ffffff80c0294600.c
+x20: ffffffdea53ca2c8MIRROR:832
+.c x19: 0000000000000001.c x18: ffffffc080083038.c
+x17: 0000000022b7e063.c x16: 0000000022b7e063.c x15: 7465642073616572.c
+x14: 0000000000000004.c x13: ffffff82c9958000.c x12: 000000000000ffff.c
+x11: 0000000000000003.c x10: 0000000000000003.c x9 : 7d81f366595d1b00.c
+x8 : 7d81f366595d1b00.c x7 : 205b5d3737373635.c x6 : 342e30202020205b.c
+x5 : ffffffdea5670dc2.c x4 : ffffffc08008b66f.c x3 : ffffffc08008b800.c
+x2 : 000000000000030e.c x1 : 0000000000000000.c x0 : 0000000000000071.c
+Call trace:
+ check_early_ioremap_leak+0x64/0x70 (P)
+ do_one_initcall+0xdc/0x420
+ do_initcall_level+0xa8/0xd4
+ do_initcalls+0x74/0xf4
+ do_basic_setup+0x20/0x2c
+ kernel_init_freeable+0xd4/0x190
+ kernel_init+0x24/0x1c4
+ ret_from_fork+0x10/0x20
+.4---[ end trace 0000000000000000 ]---
+.5Key type .fscrypt registered
+.5Key type fscrypt-provisioning registered
+platform mt6363-auxadc: DMA mask not set
+spmi spmi-0: hwirq=4, sta=0x4
+mtk-spmi-pmic 0-04: top_irq_sts:0x0
+platform mtk-dynamic-loading-throttling: DMA mask not set
+platform mt6363-efuse: DMA mask not set
+.4mt6363-mt6895-regulator: Failed to locate of_node [id: -1]
+platform mt-pmic: DMA mask not set
+mtk-spmi-pmic-debug mt-pmic: success to create mt-pmic slave-4 sysfs file
+platform mtk-pmic-keys: DMA mask not set
+platform mt6363-consys: DMA mask not set
+mtk-spmi-pmic 0-04: probe chip id=0x63 done
+platform second-pmic: DMA mask not set
+mtk-spmi-pmic-debug second-pmic: success to create second-pmic slave-5 sysfs file
+platform mt6368-accdet: DMA mask not set
+.4mt6368-regulator: Failed to locate of_node [id: -1]
+platform mt6368-auxadc: DMA mask not set
+platform mt6368-efuse: DMA mask not set
+platform mt6368-consys: DMA mask not set
+platform mt6368-sound: DMA mask not set
+mtk-spmi-pmic 0-05: probe chip id=0x68 done
+.6clk: Disabling unused clocks
+.5disable_unused - peraop_0_disp_h
+.5disable_unused - peraop_0_disp
+.5disable_unused - peraop_1_msdc2
+.5disable_unused - peraop_1_msdc1
+MIRROR:896
+.5disable_unused - impw_ap_clock_i2c0
+.5disable_unused - imps_ap_clock_i2c9
+.5disable_unused - imps_ap_clock_i2c8
+.5disable_unused - imps_ap_clock_i2c7
+.5disable_unused - imps_ap_clock_i2c4
+.5disable_unused - imps_ap_clock_i2c3
+.5disable_unused - imps_ap_clock_i2c2
+.5disable_unused - imps_ap_clock_i2c1
+.5disable_unused - impc_ap_clock_i2c6
+.5disable_unused - impc_ap_clock_i2c5
+.5disable_unused - peraop_1_usb1p_xhci
+.5disable_unused - peraop_1_usb_xhci
+.5disable_unused - usb_sif_usb_u2_p
+.5disable_unused - usb_sif_usb_u3_p
+.5disable_unused - peraop_1_usb1p_sys
+.5disable_unused - peraop_1_usb_sys
+.5disable_unused - ufspdn_u_0_hciaes
+.5disable_unused - peraop_0_spi7_bclk
+.5disable_unused - peraop_0_spi6_bclk
+.5disable_unused - peraop_0_spi5_bclk
+.5disable_unused - peraop_0_spi4_bclk
+.5disable_unused - peraop_0_spi3_bclk
+.5disable_unused - peraop_0_spi2_bclk
+.5disable_unused - peraop_0_spi1_bclk
+.5disable_unused - peraop_0_spi0_bclk
+.5disable_unused - peraop_1_usb1p_frmc
+.5disable_unused - peraop_1_usb_frmc
+.5disable_unused - peraop_1_msdc2_hclk
+.5disable_unused - peraop_1_msdc1_hclk
+.5disable_unused - peraop_1_dma_bclk
+.5disable_unused - peraop_0_btif
+.5disable_unused - peraop_0_pwm_hclk
+.5disable_unused - ufspdn_u_0_hciufs
+.5disable_unused - ufsao_u_ao_0_sysclk
+.5disable_unused - ufsao_u_ao_0_mmpsap
+.5disable_unused - ufsao_u_ao_0_umpsap
+.5disable_unused - ufsao_u_ao_0_rx_clk1
+.5disable_unused - ufsao_u_ao_0_rx_clk0
+.5disable_unused - ufsao_u_ao_0_tx_clk
+.5disable_unused - peraop_0_pwm_fbclk4
+.5disable_unused - peraop_0_pwm_fbclk3
+.5disable_unused - peraop_0_pwm_fbclk2
+.5disable_unused - peraop_0_pwm_fbclk1
+.5disable_unused - peraop_0_pwm_bclk
+.5disable_unused - peraop_0_uart2
+.5disable_unused - peraop_0_uart1
+.6XAGA-SCPSYS-DBG: node=/soc/power-controller@1c001000 pdev=ffffff80c19dd800 drv=NONE links_status=1
+.6PM: genpd: Disabling unused power domains
+.6ALSA device list:
+.6  No soundcards found.
+.6Freeing initrd memory: 88016K
+.3Warning: unable to open an initial console.
+stage=13
+.6Freeing unused kernel memory: 4992K
+stage=14
+stage=15
+.6Run /init as init process
+.7  with arguments:
+.7    /init
+.7  with environment:
+.7    HOME=/
+.7    TERM=linux
+.7    vmalloc=400M
+.7    pelt=8
+.7    usb2jtag_mode=0
+.7    bootopt=64S3,32N2,64N2
+.7    region_ver=W10
+MIRROR:960
+.7    buildvariant=user
+.7    vivolog_flag=0
+.7    tier=0
+.7    bbk_dp=0
+.7    rtc_reset=0
+.7    product_state=0
+.7    lcm_software_id=0x22
+.7    lcm_imei=0808050e60000209060011840d00006c
+init: init first stage started!
+init: alias lines in modules.alias must have 3 entries, not 5
+init: softdep lines in modules.softdep must have at least 4 entries
+init: softdep lines in modules.softdep must have at least 4 entries
+init: Loading module /lib/modules/mkp.ko with args ''
+.3module mkp: .gnu.linkonce.this_module section size must match the kernel's built struct module size at run time
+init: Failed to insmod '/lib/modules/mkp.ko' with args '': Exec format error
+init: LoadWithAliases was unable to load mkp
+init: Copied ramdisk prop to /second_stage_resources/system/etc/ramdisk/build.prop
+init: Switching root to '/first_stage_ramdisk'
+init: [libfs_mgr]ReadFstabFromDt(): failed to read fstab from dt
+.5clk 0 is not ready
+.5clk 0 is not ready
+.5clk 0 is not ready
+mtk-scpsys-mt6895 1c001000.power-controller: XAGA-SCPSYS: probe enter (num_domains=40)
+mtk-scpsys-mt6895 1c001000.power-controller: Subsys clk get fail -517
+mtk-scpsys-mt6895 1c001000.power-controller: mm_infra: subsys clk unavailable
+.5clk 0 is not ready
+arm-scmi arm-scmi.0.auto: Using scmi_mailbox_transport
+arm-scmi arm-scmi.0.auto: SCMI max-rx-timeout: 30ms / max-msg-size: 104bytes / max-msg: 20
+arm-scmi arm-scmi.0.auto: failed to setup channel for protocol:0x10
+arm-scmi arm-scmi.0.auto: error -ENXIO: failed to setup channels
+mtk-scpsys-mt6895 1c001000.power-controller: XAGA-SCPSYS: probe enter (num_domains=40)
+mtk-scpsys-mt6895 1c001000.power-controller: Subsys clk get fail -517
+mtk-scpsys-mt6895 1c001000.power-controller: mm_infra: subsys clk unavailable
+platform debug-kinfo: deferred probe pending: (reason unknown)
+platform 1c001000.power-controller: deferred probe pending: (reason unknown)
+platform soc:odm:rt5133-gpio1: deferred probe pending: platform: wait for supplier /soc/i2c@11280000/rt5133@18
+platform soc:odm:rt5133-gpio3: deferred probe pending: platform: wait for supplier /soc/i2c@11280000/rt5133@18
+platform disable_unused:disable-unused-clk-mdpsys1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-ufs0_shutdown: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-audio: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-adsp_top_dormant: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-adsp_infra: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-isp_main: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-isp_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-isp_ipe: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-isp_vcore: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-vde0: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-mdpsys: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-vde1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-ven0: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-ven1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_main: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_mraw: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_suba: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_subb: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_subc: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-cam_vcore: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-mdp0: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-mdp1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-disp: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-disp1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-mm_infra: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-mm_proc_dormant: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-pd-dp_tx: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+MIRROR:1024
+platform disable_unused:disable-unused-clk-mminfra_config: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform soc:odm:rt5133-gpio2: deferred probe pending: platform: wait for supplier /soc/i2c@11280000/rt5133@18
+platform disable_unused:disable-unused-clk-afe: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-ccu: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_mraw: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_yuvc: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_rawc: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_yuvb: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_rawb: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_yuva: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-camsys_rawa: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-cam_main_r1a: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-vencsys_c1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-vencsys: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-vdec_gcon_base: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-vdec_soc_gcon_base: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-wpe3_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-wpe2_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-ipesys: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-wpe1_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-dip_nr_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-dip_top_dip1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-infracfg_ao: deferred probe pending: platform: supplier 10001000.syscon not ready
+platform disable_unused:disable-unused-clk-imgsys_main: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-mmsys1: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform disable_unused:disable-unused-clk-mmsys0: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+platform 112b0000.ufshci: deferred probe pending: platform: supplier 1c001000.power-controller not ready
+init: Wait for partitions returned after 10002ms
+init: bool android::init::BlockDevInitializer::InitDevices(std::set<std::string>): partition(s) not found after polling timeout: boot_a, metadata, super, vbmeta_a, vbmeta_system_a, vbmeta_vendor_a, vendor_boot_a
+init: Failed to mount required partitions early ...
+.0Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00
+CPU: 4 UID: 0 PID: 1 Comm: init Tainted: G        W           7.3.0-z8+ #12 PREEMPT  e8d246c9b8ba628c3b0890c8b07b301175d12e50
+Tainted: [W]=WARN
+Hardware name: MT6896Z/CZA (DT)
+Call trace:
+ show_stack+0x18/0x28 (C)
+ dump_stack_lvl+0x40/0xc8
+ dump_stack+0x18/0x30
+ vpanic+0x160/0x3cc
+ panic+0x48/0x4c
+ do_exit+0x7c8/0xa0c
+ do_group_exit+0x98/0x9c
+ __arm64_sys_exit_group+0x18/0x1c
+ invoke_syscall+0x60/0x110
+ el0_svc_common+0x8c/0xdc
+ do_el0_svc+0x1c/0x28
+ el0_svc+0x40/0xdc
+ el0t_64_sync_handler+0x84/0x12c
+ el0t_64_sync+0x1c4/0x1c8
+.2SMP: stopping secondary CPUs
+.0Kernel Offset: 0x1e23200000 from 0xffffffc080000000
+.0PHYS_OFFSET: 0x40000000
+.0CPU features: 0x0,70000000,01700028,01180a02,0802e20b
+.0Memory Limit: none
+.3pstore: backend (ramoops) writing error (-28)
+.0Rebooting in 15 seconds..
+--- 结束（非空行 1036）---

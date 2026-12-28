@@ -1,0 +1,53 @@
+diff --git a/drivers/watchdog/mtk_wdt.c b/drivers/watchdog/mtk_wdt.c
+index d9c30e4..69ae658 100644
+--- a/drivers/watchdog/mtk_wdt.c
++++ b/drivers/watchdog/mtk_wdt.c
+@@ -395,6 +395,19 @@ static const struct watchdog_ops mtk_wdt_ops = {
+ 	.restart	= mtk_wdt_restart,
+ };
+ 
++/* z8 bring-up: 早期窗口武装用的全局指针（probe 里赋值，late_initcall 里解除） */
++static struct mtk_wdt_dev *mtk_wdt_early;
++
++static int __init mtk_wdt_early_disarm(void)
++{
++	if (mtk_wdt_early && watchdog_active(&mtk_wdt_early->wdt_dev)) {
++		mtk_wdt_stop(&mtk_wdt_early->wdt_dev);
++		pr_info("mtk_wdt: early window closed, disarmed\n");
++	}
++	return 0;
++}
++late_initcall(mtk_wdt_early_disarm);
++
+ static int mtk_wdt_probe(struct platform_device *pdev)
+ {
+ 	struct device *dev = &pdev->dev;
+@@ -434,6 +447,9 @@ static int mtk_wdt_probe(struct platform_device *pdev)
+ 	mtk_wdt->wdt_dev.min_timeout = WDT_MIN_TIMEOUT;
+ 	mtk_wdt->wdt_dev.parent = dev;
+ 
++	/* z8 bring-up: 未指定时用硬件上限，保证早期窗口真能兜底 */
++	if (!timeout)
++		timeout = WDT_MAX_TIMEOUT;
+ 	watchdog_init_timeout(&mtk_wdt->wdt_dev, timeout, dev);
+ 	watchdog_set_nowayout(&mtk_wdt->wdt_dev, nowayout);
+ 	watchdog_set_restart_priority(&mtk_wdt->wdt_dev, 128);
+@@ -450,6 +466,18 @@ static int mtk_wdt_probe(struct platform_device *pdev)
+ 	dev_info(dev, "Watchdog enabled (timeout=%d sec, nowayout=%d)\n",
+ 		 mtk_wdt->wdt_dev.timeout, nowayout);
+ 
++	/*
++	 * z8 bring-up: 从 probe 到 late_initcall 之间武装看门狗 —— 这一段最容易静默挂死
++	 * （日志还没搬进 expdb）；31 秒后 TOPRGU 复位，下一次启动即可取证。
++	 * late_initcall 会自动解除，避免误杀 init 轮询等合法长停顿。
++	 */
++	if (!watchdog_hw_running(&mtk_wdt->wdt_dev)) {
++		mtk_wdt_early = mtk_wdt;
++		if (mtk_wdt_start(&mtk_wdt->wdt_dev) == 0)
++			dev_info(dev, "XAGA-WDT: armed for early window (%d sec)\n",
++				 mtk_wdt->wdt_dev.timeout);
++	}
++
+ 	wdt_data = of_device_get_match_data(dev);
+ 	if (wdt_data) {
+ 		err = toprgu_register_reset_controller(pdev,

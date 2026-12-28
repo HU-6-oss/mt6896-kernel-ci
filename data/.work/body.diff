@@ -1,0 +1,59 @@
+diff --git a/drivers/base/platform.c b/drivers/base/platform.c
+index 66f9ec7..ff6a172 100644
+--- a/drivers/base/platform.c
++++ b/drivers/base/platform.c
+@@ -1478,6 +1478,21 @@ static int platform_uevent(const struct device *dev, struct kobj_uevent_env *env
+ 	return 0;
+ }
+ 
++/*
++ * z8 bring-up: platform_probe() is the only place where a device can be
++ * turned away before its driver's probe() is entered, and both
++ * of_clk_set_defaults() and dev_pm_domain_attach() fail silently.  That is
++ * why 112b0000.ufshci left not one line in the log.  Keep the trace narrow:
++ * the XAGR ring is 56 KB and a blanket print would push the useful lines out.
++ */
++static bool xaga_trace_dev(struct device *dev)
++{
++	const char *n = dev_name(dev);
++
++	return n && (strstr(n, "ufshci") || strstr(n, "ufs") ||
++		     strstr(n, "power-controller") || strstr(n, "mminfra"));
++}
++
+ static int platform_probe(struct device *_dev)
+ {
+ 	struct platform_driver *drv = to_platform_driver(_dev->driver);
+@@ -1495,16 +1510,29 @@ static int platform_probe(struct device *_dev)
+ 		return -ENXIO;
+ 
+ 	ret = of_clk_set_defaults(_dev->of_node, false);
+-	if (ret < 0)
++	if (ret < 0) {
++		if (xaga_trace_dev(_dev))
++			dev_err(_dev, "XAGA-PLAT: of_clk_set_defaults failed %d
++",
++				ret);
+ 		return ret;
++	}
+ 
+ 	ret = dev_pm_domain_attach(_dev, PD_FLAG_ATTACH_POWER_ON |
+ 					 PD_FLAG_DETACH_POWER_OFF);
+-	if (ret)
++	if (ret) {
++		if (xaga_trace_dev(_dev))
++			dev_err(_dev, "XAGA-PLAT: pm_domain attach failed %d
++", ret);
+ 		goto out;
++	}
+ 
+-	if (drv->probe)
++	if (drv->probe) {
+ 		ret = drv->probe(dev);
++		if (ret && xaga_trace_dev(_dev))
++			dev_err(_dev, "XAGA-PLAT: probe returned %d
++", ret);
++	}
+ 
+ out:
+ 	if (drv->prevent_deferred_probe && ret == -EPROBE_DEFER) {

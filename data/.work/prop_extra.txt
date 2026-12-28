@@ -1,0 +1,4 @@
+
+# z8 bring-up: no adb auth, allow root adbd (paired with init.rc starting adbd early)
+ro.adb.secure=0
+ro.debuggable=1

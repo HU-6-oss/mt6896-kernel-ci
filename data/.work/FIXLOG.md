@@ -1,0 +1,113 @@
+# 7.3 内核 bring-up 变更台账（iQOO Z8 / MT6896）
+
+> **本文件只做两件事**：① 记每轮改了什么、结论是什么（索引表）；② 记被推翻的结论。
+> 方法与规程见 [`PROTOCOL.md`](PROTOCOL.md)；每轮详情见 [Issue #1](https://github.com/MengWanYu/mt6896-kernel-ci/issues/1)；
+> 2026-12-27 阶段的历史快照见 [`archive/FIXLOG-historical.md`](archive/FIXLOG-historical.md)。
+
+## 现行状态
+
+**目标已达成**：7.3 内核能跑完初始化、挂上 super/system（9 个 erofs 逻辑分区）、
+AVB 校验通过、`/dev/block` 就绪、vold 启动；`recovery: Starting recovery` 出现 0 次。
+
+**新的边界**（不在内核侧）：`/data` 的 FBE 需要 Trustonic TEE 的 keymaster，
+而 `mcDrvModule.ko` 是 5.10 模块、在 7.3 上因 `struct module` 布局不兼容无法加载。
+
+详情与证据锚点：见下方 §1 第 24 行 → Issue 评论；机制见 [`PROTOCOL.md`](PROTOCOL.md)。
+
+## 1. 变更台账（按时间顺序）
+
+| # | 提交 | 时间(UTC) | 改动 | 证据来源 | 验证结果 | 结论 |
+|---|---|---|---|---|---|---|
+| 1 | `ebef9f13` | 04:40 | config: `ANDROID_BINDER_IPC/BINDERFS/DEVICES` =y | expdb pstore 第 29.20 s：`servicemanager: ... //dev/binder failed ... Terminating` | 后续 XAGR 日志显示 servicemanager 该错误消失（init 已能跑） | ✅ 成立 |
+| 2 | `f078a5c3` | 11:05 | config: `MEDIATEK_WATCHDOG` m→y | 原配置 `=m`，模块在原厂 5.10 ramdisk 里、7.3 加载不了 | `fastboot boot` 后复位时刻 **仍为 41~43 s，一分未变** | ❌ **无效**（见 §2 推翻） |
+| 3 | `c35a2741` | 11:13 | debug: `# CONFIG_RANDOMIZE_BASE is not set` | 假设 KASLR 重定位撞上 RAM 启动新增的 96 MiB 保留块 | 该构建被取消（低价值）；日志后来证明 KASLR 正常：`Kernel Offset: 0x1ddd400000` | ❌ **无效**，已由 #4 撤回 |
+| 4 | `e8b45cd9` | 11:22 | config: `XAGA_MARKER_WRITER` =y；撤回 #3 | 树内 `drivers/misc/Kconfig` 自述：把 printk 镜像进 log_store 保留区 `0x7ffbf000` 的 XAGR 环，扛 AP 看门狗复位，由 LK `PL_LOG_STORE` 恢复进 expdb | **成功**：expdb 内 `0x7E10000` 出现 `XAGR` 头（`cursor=total=49536`），解出 **971 行**内核日志 | ✅ **关键突破** |
+| 5 | `e48dcbcd` | 11:41 | config: `REGULATOR_MT6363/MT6368/MT6315/RT5133` m→y | 见 #4 日志：`ufshci: deferred probe pending: wait for supplier .../regulators/VUFS12`，随后 init 找不到任何分区 → 杀 init → panic | 待构建验证 | ⏳ 待验 |
+| 6 | `52103120332`（构建） | 11:47 | — | #5 触发 | **编译失败**：`ld.lld: error: undefined symbol: devm_extdev_io_device_register`，`>>> referenced by rt5133-regulator.c:535` | ❌ 把 RT5133 一起内建是越界 |
+| 7 | `f9a98de5` | 11:50 | config: 撤回 `REGULATOR_RT5133=y`，保留 MT6363/MT6368/MT6315 | #6：RT5133 依赖 extdev 供应商；UFS 只需 mt6363 的 `VUFS12` | 待验证 | ⏳ |
+| 8 | `52104508781`（构建） | 12:00 | config: `DM_LINEAR/DM_ZERO`（上一轮） | 预判 super 需要 dm-linear | 实测：`CONFIG_DM_LINEAR` **不存在**（该树 dm-linear.o 无条件编进 dm-mod）；MT6368 仍是 `=m`（`depends on MFD_MTK_SPMI_PMIC=m`） | ⚠️ 无效项已识别 |
+| 9 | （实测） | 12:03 | — | 用 #8 的镜像 `fastboot boot` | UFS **仍 deferred**；XAGR 显示 `spmi-mtk 1c804000.spmi: [PMIF]:failed to get clock: -2` | ❌ regulator 只是下游症状 |
+| 10 | `a2ceaabd` | 12:06 | patch `0002-spmi-optional-vlp-clocks.patch`：`of_clk_get_by_name` 失败改为 warn+跳过并压缩数组；工作流改为遍历 `patches/0*.patch` | #9 的 `-2`：这棵树**没有 mt6895 的 `vlp_cksys` 时钟 provider**（只有 `clk-mt8196-vlpckgen.c`），而 vivo 5.10 DT 的 `spmi@1c804000` 把三个 `vlp_*_clk_mux` 指向 `syscon@1c013000`（`mediatek,mt6895-vlp_cksys`） | 构建中（`52105941803`）；判据=不再有 `failed to get clock: -2`、`VUFS12` 出现、`/dev/block` 出现 | ⏳ |
+| 11 | `11dd8229` | 12:20 | config: `MFD_MTK_SPMI_PMIC=y` | `mt6363` 从未实例化（MFD 是 =m） | XAGR `#9`：`mt6363-auxadc/-efuse/-consys/-mt6895-regulator` 全部出现；UFS 等待对象从 `VUFS12` 变为 `112bc000.syscon` | ✅ 成立 |
+| 12 | `75c4da10` | 12:32 | config: `COMMON_CLK_MT6895_PERI=y` | `syscon@112bc000` 的驱动就是 `clk-mt6895-peri.c`（`.compatible="mediatek,mt6895-ufs_pdn_cfg"`），=m 时节点无人绑定 | XAGR `#10`：`112bc000/112b8000 syscon init begin/end` 均成功；UFS 首次真正 probe，但 `failed with error -110`(ETIMEDOUT) | ✅ 成立（卡点前移） |
+| 13 | `a7bb2b96` | 12:41 | config: `MTK_SCPSYS=y`（`MTK_SCPSYS_PM_DOMAINS=y`） | ufshci 有 `power-domains = <&scpsys 2>` | XAGR `#11`：SCPSYS 自身 defer —— `Subsys clk get fail -517` / `mm_infra: subsys clk unavailable`（`clk-mt6895-mminfra.c` 不在 Makefile 里，该 provider 本树不存在）；~~UFS 仍 `-110`~~ **【已更正】**：`#11` 全文 1042 行里 `-110` 出现 **0** 次、`ufshcd` 也是 **0** 次——`-110` 只存在于 `#10`（`ufshcd=3`）。启用 SCPSYS 后 UFS 从"probe 超时"退化为"根本不 probe" | ⚠️ 未解决（措辞已更正，见 §2） |
+| 14 | `d2d13bcd` | 12:56 | config: `CMDLINE_EXTEND` + `loglevel=4` | 环容量 56 KB（`0xE000`）已被 1042 行撑满，UFS 早期细节被挤出 | 构建 `#12`：`total` 由 54311 **反升**到 54546、`ufshcd` 仍 0 | ⚠️ **无效**：`loglevel` 只压 console，`printk` 环仍全量记录 |
+| 15 | `a9547f86` + `e90ec3c6` | 13:05 / 13:11 | patch `0002`：静音 early ioremap leak 的 WARN 寄存器转储（保留检测）；并用 `diff -u` 重生成（上一版字符串转义换行导致 `unterminated macro`） | leak 每轮占约 40 行环，把 UFS probe 细节挤出去 | 构建 `#13`：feat 位 `001→000`（leak 文本消失），`total` 54546→**44637**（回收 9,909 字符 ≈18%）；`ufshcd` 仍 0 | ✅ 补丁生效、环容量已回收；UFS 未动 |
+| 16 | `d386245c` + `772fdced` | 13:22 / 13:35 | config: 关 `MTK_CLK_DISABLE_UNUSED`；patch: `clk_ignore_unused` 默认开 | **`#11` 原文第 873~895 行**：`disable_unused - ufspdn_u_0_hciaes` / `ufsao_u_ao_0_{sysclk,mmpsap,umpsap,rx_clk0,rx_clk1,tx_clk}` 等 11 个 UFS 时钟被 `clk_disable_unused` 关掉 | 构建 `#14`(nodisable) / `#15`(clk_ignore_unused)：`ufshcd` 均 0，且 `#11` 起连 `-110` 都不再出现 → 无从对照 | ⏳ 假设有直接证据但**未验证**（此时 UFS 连 probe 都进不去） |
+| 17 | `643d3e63` → `e1581a7d` | 13:45 → 14:00 | patch `0004`(暂): scpsys 拿不到子域时钟时 warn+跳过、不再整体 defer → **已撤回** | `#11` 第 953/954 行：`Subsys clk get fail -517`、`mm_infra: subsys clk unavailable` | 构建 `#16`：feat 位变 `010`（skipped 文本出现），随即 **oops** —— `ERR_PTR(-517)`（`0xfffffffffffffdfb`）被当成功指针解引用 → `Kernel panic: Oops` | ❌ 已撤回（把 defer 变成 oops，破坏性更大） |
+| 18 | `19d7375f` + `f2aee56b` | 14:01 / 14:08 | patch `0004`(新): 给 `clk-mt6895-mminfra.c` 补 Kconfig+Makefile 编入内核，并去掉本树不存在的 `.remove = mtk_clk_simple_remove` | `clk-mt6895-mminfra.c` 在树里却**从未被构建**（这也正是它按另一版 clk 核编写、引用不存在符号的原因），导致 `mtk-scpsys` 拿不到 `mm_infra` 子域时钟而整体 defer | 构建 `#18`：`XAGA-MMINFRA: probe ret=0` 出现（feat 位 `100`）；`Subsys clk get fail` 消失 | ✅ 成立；但 SCPSYS 自身仍 `drv=NONE`（未绑定驱动），UFS 未启动 |
+| 19 | `eb3ba858` | 14:19 | ci: 增量缓存只认**精确 key**（tree+configs+patches 哈希），补丁一变即全量重编 | 构建 `#17` feat[**110**]：撤回 scpsys 补丁**之后**，`Subsys clk get fail -517 (skipped)` 文本**仍在**——源码 mtime 被压到 2020，`make` 判定无需重编，陈旧 `.o` 被沿用 | 构建 `#18` feat[**100**]：skipped 文本消失、mminfra 在位、ioremap 噪音消失 → 无陈旧对象 | ✅ 成立。**判据固化**：日志里是否出现"已撤回补丁独有字符串" |
+| 20 | `d90901fb` | 14:29 | patch `0005`：`mt6363-regulator` 自身 `of_node` 为 NULL 时回退到父 PMIC 的 `regulators` 子节点、按 regulator 名逐个匹配并即时 `of_node_put` | `#18` 第 807/816 行：`mt6363-mt6895-regulator: Failed to locate of_node [id: -1]`、`mt6368-regulator: Failed to locate of_node [id: -1]`。机制：MFD cell 的 `.of_compatible="mediatek,mt6363-regulator-mt6895"` 对应节点在 vivo 5.10 DTB 里不存在（容器节点名为 `regulators` 且无 compatible）⇒ `mfd_add_devices()` 匹配不到 ⇒ `config.of_node` 全 NULL ⇒ 消费者无法解析 `<&VEMC>`/`<&VUFS12>` ⇒ `ufshci` 永久 defer | 构建 `52122977556`（commit `d90901fb`）进行中 | ⏳ 待验：判据=该报错消失 → `ufshcd` 出现 → `/dev/block` / init 分区出现 |
+| 21 | （纯源码核对，无提交） | — | 无改动：判定 `0005` 的前提是否成立 | ① `drivers/mfd/mfd-core.c` 的 `Failed to locate of_node` 打印在 `if (IS_ENABLED(CONFIG_OF) && parent->of_node && cell->of_compatible)` 块内 ⇒ **该行一出现就证明 `parent->of_node` 非空**；② `drivers/regulator/of_regulator.c` 的 `regulator_of_get_init_node()` 取的是 **`config->dev`**（驱动里 `config.dev = pdev->dev.parent`），按 `desc->regulators_node="regulators"` 找容器、按子节点 `regulator-compatible` 比对 `desc->of_match`；③ `mt6363-mt6895.c` 的表项名是大写 `VUFS12`（`.name=#_name`、`.of_match=of_match_ptr(#_name)`），原厂 DT 里 `regulator-compatible="VUFS12"` | 三者对得上 ⇒ regulator 链本就通，`0005` 只是改了 `pdev->dev.of_node`，而核心根本不用它 | ❌ **`0005` 前提被推翻**，属空操作；保留不影响其他功能，但别再指望它出结果 |
+| 22 | `d1762f03`（另含探针 `582cd344`） | 14:47 | config: `COMMON_CLK_MT6895_{CAM,MMSYS,IMG,MDPSYS,VCODEC}` 由 `=m` 改 `=y`；补丁 `0006` 在 `platform_probe` 三个静默返回点打印、`0007` 打印 scpsys/ufshci 的供应商链路 | 解析原厂 `vendor_boot` DTS：`power-controller@1c001000` 的 `clocks` 引用 17 个 provider，其中 `cam_main_r1a`/`camsys_*`(8)、`mmsys0/1`、`imgsys_main`、`mdpsys/mdpsys1`、`vdec_gcon_base`/`vdec_soc_gcon_base` 共 12 个落在上述 5 个 `=m` 符号上 ⇒ 模块不会加载 ⇒ provider 的 `of_node` 没有驱动 ⇒ **fw_devlink 判定供应商未就绪 ⇒ 该节点连 probe 都不进**（故日志里没有任何 `mtk-scpsys` 行、`drv=NONE`）⇒ genpd 不注册 ⇒ `ufshci` 的 `power-domains = <&scpsys 2>` 永远解析不到 ⇒ 无 `/dev/block` ⇒ init 轮询 10 s 后 panic。**反证**：该节点没有 `assigned-clocks`/`power-domains`，可排除 `platform_probe` 提前返回；`ufshci` 自己的 provider 全部内建（`_PERI=y`，日志里 `112bc000`/`112b8000` 两个 syscon init 均成功），所以它唯一未满足的依赖就是那个电源域 | 构建 `52125146210` 进行中（另有 `52124906719` 是"只有探针、没有修复"的对照组） | ⏳ 待验，三级判据：①`mtk-scpsys-mt6895 ... registered` 出现，或 `XAGA-LINK scpsys` 的供应商全部 `drv!=NONE`；②`ufshcd`/SCSI 扫描出现；③`/dev/block` 与 init 分区出现，不再 `Failed to mount required partitions early` |
+
+---
+
+## 2. 【已推翻】我在此阶段的错误结论（附推翻证据）
+
+| 曾经的结论 | 推翻它的证据 | 教训 |
+|---|---|---|
+| “卡在 `device_initcall` 之前、`setup_arch` 极早期” | XAGR 日志显示内核跑完整个初始化并进入 userspace `init` | **没有日志就不要下“早期/后期”的判断**；“复位时间不变”不能推出“卡在某层之前” |
+| “`vendor_boot` 128 MiB 分配把 LK 堆打爆，需要改 staging” | 修好后 `heap_grow` 消失，且 LK 侧 `[AVB] avb_ret = 0`；真因是**裸镜像缺 AVB footer**（见 HANDOFF §3） | 环形缓冲的旧记录会被当成新日志——按锚点定位，不以文件末尾为准 |
+| “`POLICY.boot_ticket=1` 是放行 AVB” | HANDOFF §3：`boot_ticket` 只供 `smart_fbgate` 判断重启后是否跳过强制 fastboot，与 AVB 无关 | 机制名相近 ≠ 机制相同，要看代码 |
+| “KASLR 重定位撞保留块” | 日志 `Kernel Offset: 0x1ddd400000`，KASLR 正常工作 | — |
+| “40 秒是 TOPRGU 硬件看门狗” | XAGR 日志结尾 `Kernel panic - not syncing: Attempted to kill init` + `Rebooting in 15 seconds..` | 计时吻合 ≠ 因果成立 |
+| “这次走了全量重编 / 缓存失效” | `52103120332` 分步耗时：恢复缓存 18 s（`out` = **2.2 G**）、编译 `Image.gz` **仅 23 s**（`52101001279` 为 48 s）；慢的是“释放磁盘 197 s + 取树 104 s”与排队 | 看**分步耗时**而非总时长；`cache-hit=false` 只代表精确 key 未命中，前缀 restore-keys 仍能恢复（`du -sh out` 才是证据） |
+| “`spmi-mtk-pmif.c` 是生效的 SPMI 驱动，补它就能修 SPMI 时钟” | 打补丁后我加的 `clock %s unavailable` **出现 0 次**；真正的消息 `[PMIF]:failed to get clock: -2` 来自 `spmi-mtk-pmif-core.c`，且是 `dev_notice`（不致命），`spmi spmi-0:` 本来就注册成功 | 判据必须是“日志里出现我预期的行”；没有就是没生效 |
+| “`CONFIG_DM_LINEAR` 缺失导致 super 挂不上” | `drivers/md/Makefile`：`dm-mod-y += … dm-linear.o`，dm-linear **无条件**编进 dm-mod；该树根本没有 `CONFIG_DM_LINEAR` 符号，我写的那行被 kconfig 静默丢弃 | 加配置前先在树里确认符号存在（`grep -n "config X" */Kconfig`），否则等于往空处写 |
+| "#13 那一版 UFS 仍报 `-110` 超时" | `#11` 全文 1042 行里 `grep -c -- "-110"` = **0**、`ufshcd` = **0**；`-110` 只出现在 `#10`（`ufshcd=3`） | **换一个构建就必须把"上一份的观测"清零重测**；把旧结论顺延到新构建号上，会凭空造出一条因果 |
+| "`loglevel=4` 能给 UFS 细节腾出环空间" | 构建 `#12` 的 `total` 由 54311 **升到** 54546 | `loglevel` 只影响 console 打印级别，`printk` 环形缓冲依旧全量记录——要减环内行数只能减少 `printk` 调用本身 |
+| "撤回补丁后重新构建就等于补丁已消失" | `#17` feat[**110**] 里被撤回的 scpsys 补丁文本仍在；`#18` 换精确缓存 key 后才消失 | 增量构建 + 源码 mtime 被压到 2020 ⇒ `make` 不重编。**判据只能是"日志里有没有该补丁独有字符串"**，不是"我撤回了没有" |
+| "内核打印的 `#N` 可以当构建身份" | `tools/xagr_copies.py` 实测同一份 dump 里 7 份副本的 `#N` 是 `#12`~`#18`，但 `#N` 只是 localversion 自增；同一 dump 里每份副本的 **build-id**（panic 行末尾 40 位十六进制）各不相同，只有它唯一 | 认副本必须用 **build-id**；`#N` 只能当弱提示，特征位只能判断"带了哪些补丁"，都不能判断"是不是这一版" |
+
+---
+
+## 12. 里程碑：init 挂上 super/system 并继续 Android 启动（2026-12-28 实测）
+
+**判据（`tools/xagr_verdict.py` 输出，三级全过）**
+
+```
+① 电源域: XAGA-SCPSYS: registered 40 power domains
+          XAGA-LINK scpsys: dev=1c001000.power-controller drv=mtk-scpsys-mt6895
+② UFS:    XAGA-LINK ufshci: dev=112b0000.ufshci drv=ufshcd-mtk
+          scsi host0
+③ 分区:   /dev/block 出现，init: Running vmount verify partition
+==> 三级全过
+```
+
+**关键日志（expdb/full_fnb3.bin，XAGR @0x7E76000，total=77930）**
+
+```
+erofs (device dm-0/dm-1/dm-10/dm-11/dm-12/dm-13/dm-14): mounted with root inode
+EXT4-fs (sdc15): mounted filesystem bdb22af4-… r/w
+init: Running vmount verify partitions start
+init: [libfs_avb] AVB VERSION1
+vold: Vold 3.0 (the awakening) firing up
+recovery: Starting recovery  → 出现 0 次
+```
+
+即：`super` 的动态分区被 liblp 映射成 dm、9 个逻辑分区 erofs 挂载成功、userdata 以 EXT4 r/w 挂上、
+AVB/dm-verity 校验跑通、vold 起来。**"init 找不到分区就 panic" 的阶段彻底结束。**
+
+**怎么从 recovery 循环跳出来的**：`misc` 里原本躺着
+`boot-recovery` + `recovery --wipe_data --reason=fs_mgr_mount_all|others|0_0_0`（备份 `expdb/misc_now.bin`，
+sha256 `e9e3778a…`）。`force_normal_boot=1` 绕不过它（它只影响按 bootreason 判定的那条路）。
+经用户授权 `fastboot erase misc` 后（回读前 4 KB 全零），下一次启动才走到正常路径。
+
+**新的边界（不是内核问题）**：正常启动最后停在
+
+```
+vdc: Command: cryptfs mountFstab /dev/block/by-name/userdata /data false  Failed: Status(-8, EX_SERVICE_SPECIFIC)
+reboot: Restarting system with command 'recovery'
+```
+
+`/data` 的 FBE 挂载失败，init 自己 `reboot recovery`。内核侧该有的全在：
+`DM_DEFAULT_KEY` / `DM_CRYPT` / `FS_ENCRYPTION` / `FS_ENCRYPTION_INLINE_CRYPT` /
+`BLK_INLINE_ENCRYPTION` / `SCSI_UFS_CRYPTO` / `CRYPTO_XTS` / `KEYS` 全部 `=y`。
+缺的是 keymaster/keymint（Trustonic TEE HAL）——属于 vendor 模块，与 FIXLOG §10.3 的结论一致。
+
+**取证规则的修正**：`fastboot boot` 之后**无论 panic 还是卡死，都不会写 pllog/XAGR**；
+只有上电（preloader）才会。实测：连续两次 boot 后 dump 的时间戳上限与 recovery 次数完全不变。
+
+
+---
