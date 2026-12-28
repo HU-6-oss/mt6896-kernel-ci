@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 台账帖（每轮评论）
+    url: https://github.com/MengWanYu/mt6896-kernel-ci/issues/1
+    about: 变更台账的逐轮评论都在这里，不需要新开 issue。

@@ -1,0 +1,96 @@
+name: 轮次记录
+description: 每轮迭代一条，缺证据锚点不允许提交（规则见 AGENTS.md §2.7）
+title: "[轮次] "
+labels: ["record:round"]
+body:
+  - type: input
+    id: round
+    attributes:
+      label: 轮次编号
+      placeholder: "24"
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 一句话结论
+      description: 先给结论，再给过程。不许只写"有进展"。
+      placeholder: "init 挂上 super/system，recovery 循环消失"
+    validations:
+      required: true
+
+  - type: input
+    id: commits
+    attributes:
+      label: 改动（commit / 文件）
+      placeholder: "93761fea docs/FIXLOG.md, docs/PROTOCOL.md"
+    validations:
+      required: true
+
+  - type: input
+    id: anchors
+    attributes:
+      label: 证据锚点（必填三元组）
+      description: "格式：(dump sha256 前16位, XAGR 偏移, total)，例：(17f41d8b…, 0x7E76000, 77930)。没有锚点的结论一律视为未验证。"
+      placeholder: "(17f41d8b…, 0x7E76000, 77930)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: verify
+    attributes:
+      label: 验证（命令 + 结果）
+      description: 要能被别人原样复跑。
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: 结论
+      options:
+        - 成立
+        - 无效
+        - 已推翻（附推翻证据）
+        - 待验
+    validations:
+      required: true
+
+  - type: input
+    id: overturns
+    attributes:
+      label: 若"已推翻"，推翻的是哪一条
+      description: 指向前一轮编号或 FIXLOG 行号；被推翻的原文不删。
+      placeholder: "轮次 21 的 §2 第 3 行"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及面
+      multiple: true
+      options:
+        - ufs
+        - clk
+        - soc/power
+        - init/ramdisk
+        - build/ci
+        - tooling
+        - records
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: ironrules
+    attributes:
+      label: 铁律自检
+      options:
+        - label: 全程只用 fastboot boot 验证（若有分区写入，已在正文说明并获授权）
+          required: true
+        - label: 未触碰 boot_a / lk_b / preloader / LK 本体 / SLTX 槽包
+          required: true
+        - label: 未使用 fastbootd
+          required: true
