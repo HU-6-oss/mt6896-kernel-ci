@@ -288,3 +288,29 @@ python tools/xagr_copies.py <out>.bin
 
 这套守卫能挡住"完全没生效"和"补丁文件陈旧"，**挡不住 `0005` 那类"用假设代替核对"**——
 那只能靠纪律：写代码前先找一个能推翻它的观测。
+
+---
+
+## 14. 改 ramdisk 重打包（early adbd 用）
+
+**格式必须保持 lz4 legacy**：原厂 boot.img 的 ramdisk 是 `02 21 4C 18` + 每块 `[u32 块长][块]` +
+`0xFFFFFFFF`（内核 `lib/decompress_unlz4.c` 就按这个语义解）。
+实测把 ramdisk 换成**未压缩 cpio** 会让设备直接挂死（`fastboot boot` OKAY 之后既无 adb 也无
+fastboot，103 秒无响应，只能长按电源），所以不要图省事。
+
+两个坑（都已固化进 `tools/boot_ramdisk.py`）：
+
+1. 原厂镜像里那个 u32 与真实块长不完全一致（0x158246 vs 实际 1,409,606），
+   解码要能容忍：先按块解，失败再整段解。
+2. python-lz4 的 `compress()` **默认带 4 字节长度前缀**（`store_size=True`），
+   必须传 `store_size=False`，否则编出来的块自己都解不回去（报 corrupt input）。
+
+用法：
+
+```
+python tools/boot_ramdisk.py <boot.img> ls
+python tools/boot_ramdisk.py <boot.img> repack out.img --compress lz4-legacy     --set init.rc <本地 init.rc> --append prop.default <本地 props>
+```
+
+`--set` 可新增或替换条目（新增默认 mode 0755）；`--append` 追加到已有文件。
+产物是**可 fastboot boot 的 boot.img**，不需要走 CI 构建——ramdisk 改动本地即可迭代。
