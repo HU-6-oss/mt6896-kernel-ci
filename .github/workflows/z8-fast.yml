@@ -173,19 +173,32 @@ jobs:
         run: |
           set -e
           export CLANG_BIN=/usr/lib/llvm-18/bin
-          CCACHE=""
+          # 用 ccache 的 **masquerade**（符号链接名为 clang）：CC 必须是单 token，
+          # 否则 COMMON 展开后 make 会把 "ccache /path/clang" 拆成两个词，实测报
+          #   target '/usr/lib/llvm-18/bin/clang' given more than once in the same rule
+          #   ccache: invalid option -- 'r'
+          # masquerade 下 ccache 按自身 basename 决定扮演谁，再去 PATH 找真编译器。
+          export PATH="$CLANG_BIN:$PATH"
+          CC_EXEC="$CLANG_BIN/clang"
+          CXX_EXEC="$CLANG_BIN/clang++"
           if [ "${CCACHE_OK:-0}" = "1" ]; then
-            export CCACHE_DIR="$HOME/.ccache" CCACHE_COMPILERCHECK=content \
-                   CCACHE_MAXSIZE=3G CCACHE_NOHASHDIR=1
+            export CCACHE_DIR="$HOME/.ccache"
+            export CCACHE_COMPILERCHECK=content
+            export CCACHE_MAXSIZE=4G
+            export CCACHE_NOHASHDIR=1
+            mkdir -p "$HOME/ccw"
+            ln -sf "$(command -v ccache)" "$HOME/ccw/clang"
+            ln -sf "$(command -v ccache)" "$HOME/ccw/clang++"
+            CC_EXEC="$HOME/ccw/clang"
+            CXX_EXEC="$HOME/ccw/clang++"
             ccache -z >/dev/null 2>&1 || true
-            CCACHE="ccache "
-            echo "使用 ccache: ${CCACHE}$CLANG_BIN/clang"
+            echo "使用 ccache（masquerade）: $CC_EXEC -> $(readlink -f "$CC_EXEC")"
           fi
-          COMMON="ARCH=arm64 CC=$CCACHE$CLANG_BIN/clang LD=$CLANG_BIN/ld.lld AR=$CLANG_BIN/llvm-ar \
+          COMMON="ARCH=arm64 CC=$CC_EXEC LD=$CLANG_BIN/ld.lld AR=$CLANG_BIN/llvm-ar \
           NM=$CLANG_BIN/llvm-nm OBJCOPY=$CLANG_BIN/llvm-objcopy OBJDUMP=$CLANG_BIN/llvm-objdump \
           STRIP=$CLANG_BIN/llvm-strip READELF=$CLANG_BIN/llvm-readelf \
           CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 \
-          HOSTCC=$CCACHE$CLANG_BIN/clang HOSTCXX=$CCACHE$CLANG_BIN/clang++"
+          HOSTCC=$CC_EXEC HOSTCXX=$CXX_EXEC"
           echo "COMMON=$COMMON" >> "$GITHUB_ENV"
           make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
           ./src/scripts/config --file out.config -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d LOCALVERSION_AUTO -d WERROR -e SECTION_MISMATCH_WARN_ONLY || true
