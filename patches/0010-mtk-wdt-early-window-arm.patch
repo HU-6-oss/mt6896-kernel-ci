@@ -1,30 +1,29 @@
 From: z8-bringup <ci@local>
 Subject: [PATCH] watchdog: mtk_wdt: arm during the early-boot window, auto-disarm at late_initcall
 
-The device can hang so early that nothing reaches the log: the XAGR ring is only
-copied into expdb by PL_LOG_STORE on the *next* boot, so a hang that never resets
-leaves no evidence at all -- recovering it needs a manual 10-second power press,
-which makes unattended iteration impossible.
+A hang that never resets leaves no evidence at all: the XAGR ring is copied into
+expdb by PL_LOG_STORE only on the *next* boot, so recovering it needs a manual
+10-second power press -- which makes unattended iteration impossible.
 
-The TOPRGU watchdog exists on this SoC (`watchdog@1c007000`, compatible includes
-`mediatek,mt6589-wdt` which this driver matches) but nothing starts it: probe only
-registers the device and mtk_wdt_init() only takes over if the hardware happens to
-be already running.
+The TOPRGU watchdog exists on this SoC (`watchdog@1c007000`, its compatible list
+includes `mediatek,mt6589-wdt`, which this driver matches) but nothing starts it:
+probe only registers the device, and mtk_wdt_init() merely takes over when the
+hardware already happens to be running.
 
-Arm it for the window where silent hangs actually happen -- between probe and
-late_initcall -- and disarm automatically once that window closes.  Arming for the
-whole boot is not safe: the hardware maximum is 31 s while init's partition polling
-(10 s) and recovery loops legitimately take longer, and an in-kernel ping would keep
-the watchdog alive in exactly the soft-hang case we want to catch.
+Arm it for the window where silent hangs actually happen -- probe to late_initcall
+-- and disarm automatically once that window closes.  Arming for the whole boot is
+not safe: the hardware maximum is 31 s while init's partition polling (10 s) and
+recovery loops legitimately take longer, and an in-kernel ping would keep the
+watchdog alive in exactly the soft-hang case we want to catch.
 ---
  drivers/watchdog/mtk_wdt.c | 29 +++++++++++++++++++++++++++++
  1 file changed, 29 insertions(+)
 
 diff --git a/drivers/watchdog/mtk_wdt.c b/drivers/watchdog/mtk_wdt.c
-index d9c30e4..00d29e6 100644
+index d9c30e4..69ae658 100644
 --- a/drivers/watchdog/mtk_wdt.c
 +++ b/drivers/watchdog/mtk_wdt.c
-@@ -395,6 +395,20 @@ static const struct watchdog_ops mtk_wdt_ops = {
+@@ -395,6 +395,19 @@ static const struct watchdog_ops mtk_wdt_ops = {
  	.restart	= mtk_wdt_restart,
  };
  
@@ -35,8 +34,7 @@ index d9c30e4..00d29e6 100644
 +{
 +	if (mtk_wdt_early && watchdog_active(&mtk_wdt_early->wdt_dev)) {
 +		mtk_wdt_stop(&mtk_wdt_early->wdt_dev);
-+		pr_info("mtk_wdt: early-boot window closed, watchdog disarmed
-+");
++		pr_info("mtk_wdt: early window closed, disarmed\n");
 +	}
 +	return 0;
 +}
@@ -45,7 +43,7 @@ index d9c30e4..00d29e6 100644
  static int mtk_wdt_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -434,6 +448,9 @@ static int mtk_wdt_probe(struct platform_device *pdev)
+@@ -434,6 +447,9 @@ static int mtk_wdt_probe(struct platform_device *pdev)
  	mtk_wdt->wdt_dev.min_timeout = WDT_MIN_TIMEOUT;
  	mtk_wdt->wdt_dev.parent = dev;
  
@@ -55,7 +53,7 @@ index d9c30e4..00d29e6 100644
  	watchdog_init_timeout(&mtk_wdt->wdt_dev, timeout, dev);
  	watchdog_set_nowayout(&mtk_wdt->wdt_dev, nowayout);
  	watchdog_set_restart_priority(&mtk_wdt->wdt_dev, 128);
-@@ -450,6 +467,18 @@ static int mtk_wdt_probe(struct platform_device *pdev)
+@@ -450,6 +466,18 @@ static int mtk_wdt_probe(struct platform_device *pdev)
  	dev_info(dev, "Watchdog enabled (timeout=%d sec, nowayout=%d)\n",
  		 mtk_wdt->wdt_dev.timeout, nowayout);
  
@@ -67,7 +65,7 @@ index d9c30e4..00d29e6 100644
 +	if (!watchdog_hw_running(&mtk_wdt->wdt_dev)) {
 +		mtk_wdt_early = mtk_wdt;
 +		if (mtk_wdt_start(&mtk_wdt->wdt_dev) == 0)
-+			dev_info(dev, "XAGA-WDT: armed for early window (%d sec)",
++			dev_info(dev, "XAGA-WDT: armed for early window (%d sec)\n",
 +				 mtk_wdt->wdt_dev.timeout);
 +	}
 +
