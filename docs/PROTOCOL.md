@@ -314,3 +314,29 @@ python tools/boot_ramdisk.py <boot.img> repack out.img --compress lz4-legacy    
 
 `--set` 可新增或替换条目（新增默认 mode 0755）；`--append` 追加到已有文件。
 产物是**可 fastboot boot 的 boot.img**，不需要走 CI 构建——ramdisk 改动本地即可迭代。
+
+### 10.1 ccache 实测（2026-12-28，两次构建）
+
+| run | commit | `out/` 缓存 | 编译 Image.gz | ccache 命中 |
+|---|---|---|---|---|
+| `52231756861` | `23894e11` | **命中** | **26 分 20 秒** | 52 / 3312（1.57%） |
+| `52232542848` | `a72ce063` | 未命中 | **20 分 01 秒** | 52 / 3312（1.57%） |
+
+两条结论都不符合直觉，必须记下来：
+
+1. **`out/` 缓存命中反而更慢**（26m20 > 20m01）。原因是这一轮把 `CC` 从
+   `/usr/lib/llvm-18/bin/clang` 换成了 `$HOME/ccw/clang`（masquerade），make 看到命令行变了，
+   所有 `.cmd` 失效 → 照样全量重编，还先付了恢复缓存的时间。
+   **推论：改了编译命令就等于放弃 `out/` 缓存，别把它算进加速。**
+2. 这两次都是**冷 ccache**（1.57%），差异只反映 `out/` 重建成本，**不能**当作 ccache 的收益。
+   要衡量 ccache，必须比较"同一棵树、ccache 已预热"的那一次。
+
+接入是否成功的判据（缺一不可）：
+
+```
+使用 ccache（masquerade）: /home/runner/ccw/clang -> /usr/bin/ccache
+Cacheable calls: 3312 / 3561 (93.01%)
+```
+
+前者证明 CC 是单 token 且指向 ccache，后者证明绝大多数编译单元真的经过了 ccache。
+早期两次失败分别是"runner 没装 ccache"和"CC 含空格被 make 拆词"，都不会有这两行。
