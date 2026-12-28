@@ -51,16 +51,28 @@ jobs:
           CLEAN_PID=$!
 
           URL=https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3
+          # 钉住 tree sha：上游分支随时可能前进，若按分支 clone，同一个 commit 会编出不同产物，
+          # 历史构建就无法复现。要升级树，改 configs/tree.txt 并单独提交，让 diff 可见。
+          WANT=$(tr -d '[:space:]' < ../configs/tree.txt)
+          [ -n "$WANT" ] || { echo "!! configs/tree.txt 为空"; exit 1; }
+          echo "钉住的 tree sha = $WANT"
           for i in 1 2 3 4; do
-            rm -rf src
-            if git clone -q --depth 1 -b android18-7.3 "$URL" src; then
-              echo "clone 成功（第 $i 次）"; break
+            rm -rf src && mkdir -p src
+            if ( cd src                  && git init -q .                  && git remote add origin "$URL"                  && git fetch -q --depth 1 origin "$WANT"                  && git checkout -q FETCH_HEAD ); then
+              echo "检出成功（第 $i 次）"; break
             fi
-            echo "clone 失败（第 $i 次），10 秒后重试"
-            [ "$i" = "4" ] && { echo "!! 四次都失败"; exit 1; }
+            # 回退：按 sha 直接 fetch 若被拒（部分托管只允许可达 sha），改为拉全历史再 checkout
+            echo "按 sha fetch 失败，回退到 blobless 全历史克隆"
+            rm -rf src
+            if git clone -q --filter=blob:none --no-checkout "$URL" src                && git -C src checkout -q "$WANT"; then
+              echo "回退检出成功（第 $i 次）"; break
+            fi
+            echo "检出失败（第 $i 次），10 秒后重试"
+            [ "$i" = "4" ] && { echo "!! 四次都失败：tree sha $WANT 可能不存在或不可达"; exit 1; }
             sleep 10
           done
           SHA=$(git -C src rev-parse HEAD)
+          [ "$SHA" = "$WANT" ] || { echo "!! 检出 sha($SHA) != 钉住值($WANT)"; exit 1; }
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "TREE_SHA=$SHA" >> "$GITHUB_ENV"
           echo "tree sha = $SHA"
