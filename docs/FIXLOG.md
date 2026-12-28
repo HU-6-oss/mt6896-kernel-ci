@@ -177,6 +177,13 @@ fw_devlink 会把任一未就绪的供应商变成"设备根本不被 probe"，�
 
 | 这棵树 `fw_devlink` 到底开没开？ | `drivers/base/core.c` 里找默认值 | `static u32 fw_devlink_flags = FW_DEVLINK_FLAGS_RPM;`（第 1727 行），`FW_DEVLINK_FLAGS_ON` 的定义里含 `DL_FLAG_AUTOPROBE_CONSUMER` —— 这就是"供应商没就绪就不 probe 消费者"的开关，`RPM` 只是再或上 `DL_FLAG_PM_RUNTIME` ⇒ **默认 ON**；而 `early_param("fw_devlink", ...)` 只有显式传参才会改，原厂 cmdline 里没有该参数、我们的 `CONFIG_CMDLINE` 也只追加了 `loglevel=4`，**没有被覆盖**。所以"供应商没驱动 → 消费者不被 probe"在这棵树上成立；这也解释了 #18 里连 `Subsys clk get fail` 这条 `dev_notice` 都没有 —— 不是日志级别压掉了（同级的 `SCSI subsystem initialized` 在日志里），而是 scpsys 根本没进 probe |
 
+| "`super` 读不了（open ENXIO），所以挂不上动态分区" | 同一份日志里实际有
+`Created logical partition cust_a on device /dev/block/dm-2` +
+`erofs (device dm-2): mounted with root inode @ nid 39`（vgc_a/dm-3 同样成功）——
+`cust_a`/`vgc_a` 正是从 super 映射出来的逻辑分区，说明 liblp 读 super 是成功的 |
+尾部那条 ENXIO 属**另一条路径**的失败。**又一次"读尾部日志得出错误因果"**：
+环回绕后只剩最后 56 KB，先看到的失败未必是根因；报判据前要先确认 total 是否回绕 |
+
 **判据工具**：`tools/xagr_verdict.py <dump>` 直接按三级判据给 PASS/FAIL，并带反证位
 （`drv=NONE`、`Failed to mount required partitions early` 等），避免"没有日志"被误读成"失败"或"没跑到"。
 
@@ -309,3 +316,43 @@ z8out-${{ steps.tree.outputs.sha }}-${{ hashFiles('configs/**', 'patches/**') }}
 **顺带修掉的相关缺陷**：`tools/xagr_copies.py` 与 `tools/xagr_verdict.py` 原本按线性读环形缓冲，
 一旦日志超过 56 KB 回绕就会读到乱序内容（把"没看到某行"误判成"没发生某件事"）。
 已改为按 `cursor` 回绕取正文，并在未回绕的旧 dump 上回归验证输出逐字一致。
+
+
+---
+
+## 11. 取证前提：环形日志只在**掉电冷启动**后才被搬进 expdb（2026-12-28 实测）
+
+这一条是整轮取证最容易误判的地方，单独记。
+
+**现象**：连续 `fastboot boot` 六七次（内核都跑起来了），expdb 里始终没有新副本，
+一度被我判断成"`PL_LOG_STORE` 暂停写"。但拉两次 dump 做比对，哈希是变的——
+LK 自己的日志一直在写，只是**不搬内核的 XAGR 环**。
+
+**实测出的规则**：
+
+| 操作序列 | 结果 |
+|---|---|
+| `fastboot boot` → 内核 panic/挂死 →（LK 自行复位）→ 再 `fastboot boot` | **不产生新副本** |
+| `fastboot boot` → 卡住 → **长按电源 10 秒掉电** → 再上电 | **产生新副本** |
+
+原因：搬运动作在 preloader 阶段（`early_save_pllog`，`PL` = preloader）。
+`fastboot boot` 这条路径里 LK 自己复位、preloader 根本没重跑，所以永远等不到。
+另有一条旁证：`reboot count 0x2`——离文档说的"连续 10 次暂停"阈值差得远，
+所以"停写"那个解释从一开始就不成立。
+
+**干净的单次取证手法**（推荐）：
+
+```
+fastboot erase expdb          # 只清日志分区，实测前 1MB 全零、XAGR 计数 0
+fastboot boot <img>           # 一次启动
+<长按电源 10 秒>              # 掉电，触发 preloader 搬运
+python tools/expdb_pull.py expdb <out>.bin --offset 0 --len 0x8000000
+python tools/xagr_copies.py <out>.bin
+```
+
+这样库里只会有一份记录（`XAGR 计数 = 1`），归属没有歧义，不需要靠 build-id 排除历史。
+
+**附带结论**：环形总容量 `XAGA_MRDUMP_SZ = 0x10000`（头 0x2000 + 环 0xE000），
+**没有余量可扩**。一次启动实测写出 157087 字节，是环容量的 2.7 倍，所以早期日志必然丢。
+要保住早期内容只能减少日志量（例如在 writer 里过滤 `init:`/`libprocessgroup:` 刷屏行），
+加环这条路是不通的。
