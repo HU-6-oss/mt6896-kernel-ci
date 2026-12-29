@@ -120,7 +120,7 @@ jobs:
           CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
           echo "clang include: $CLANG_INC"
           test -f "$CLANG_INC/stdarg.h"
-          KCFLAGS="-isystem $CLANG_INC -DCONFIG_MALI_MTK_PROC_FS=1 -DCONFIG_MALI_MTK_MEMTRACK=1 \
+          KCFLAGS="-isystem $CLANG_INC -UCONFIG_MTK_PERF_TRACKER -DCONFIG_MALI_MTK_PROC_FS=1 -DCONFIG_MALI_MTK_MEMTRACK=1 \
           -Wno-error=implicit-function-declaration -Wno-error=macro-redefined \
           -Wno-error=incompatible-function-pointer-types -Wno-error=incompatible-pointer-types \
           -Wno-error=int-conversion -Wno-error=declaration-after-statement \
