@@ -97,6 +97,10 @@ jobs:
           # rseq.h 仅引入 uapi/linux/rseq.h，stub 函数由 Z8 sched.h 定义）。
           cp -a data/z8-stubs/. src/
           cat src/drivers/pem/include/heatlimit.h src/include/linux/rseq.h
+          # Z8 开了 CONFIG_MTK_PERF_TRACKER，但其 perf_tracker.h 在 vivo 私有
+          # drivers/ 里；预编译 r54 模块也没引用 perf_tracker，直接关掉该分支。
+          sed -i '/^#define CONFIG_MTK_PERF_TRACKER /d' src/include/generated/autoconf.h
+          grep -c CONFIG_MTK_PERF_TRACKER src/include/generated/autoconf.h || true
           # auto.conf 是 xaga 树 Kbuild 用的 make 级配置，kheaders 里没有它，保持不动
           test -f src/include/config/auto.conf
           touch src/include/config/auto.conf src/include/generated/autoconf.h
