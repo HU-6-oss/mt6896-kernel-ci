@@ -121,6 +121,9 @@ jobs:
           DUMP_CPU=src/drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard/platform/mtk_platform_common/mtk_platform_debug_dump_cpu.c
           sed -i 's/(task->__state & TASK_FROZEN)/0/; s/task->__state/task->state/g' "$DUMP_CPU"
           grep -n '__state\|TASK_FROZEN' "$DUMP_CPU" || true
+          # xaga 5.10.269 用 mk_vma_flags(VMA_NORESERVE_BIT)；Z8 5.10.246 的
+          # shmem_file_setup() 仍接老式 VM_* flags，对应 VM_NORESERVE。
+          grep -rl 'VMA_NORESERVE_BIT\|mk_vma_flags' src/drivers/gpu/mediatek/mali-valhall             | xargs -r sed -i 's/mk_vma_flags(VMA_NORESERVE_BIT)/VM_NORESERVE/g'
           CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
           echo "clang include: $CLANG_INC"
           test -f "$CLANG_INC/stdarg.h"
