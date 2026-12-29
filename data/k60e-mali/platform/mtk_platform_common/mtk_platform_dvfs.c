@@ -560,30 +560,36 @@ static void mtk_common_notify_gpu_freq_change(void)
  * its top OPP no matter which step the governor asked for. That is why the
  * GPU only ever showed 950 and 350 MHz and every intermediate step vanished.
  *
- * The STACK OPP whose frequency is closest to the requested GPU frequency is
- * the one that reproduces the old behaviour (Fgpu >= 1.1 * Fstack).
+ * Pick the highest STACK OPP that still lets firmware select the requested
+ * GPU OPP under its Fgpu >= 1.1 * Fstack constraint; idle uses the STACK
+ * floor (219 MHz).
  */
 static int mtk_stack_idx_for_gpu(int gpu_idx)
 {
-	int gpu_freq, i, best = 0;
-	int best_diff = -1;
+	int gpu_freq, i;
 
 	if (mtk_stack_last < 0 || gpu_idx < 0 || gpu_idx > mtk_opp_last)
 		return gpu_idx;
 
+	/* Idle / lowest GPU OPP: let the STACK domain reach its own floor
+	 * (219 MHz, index mtk_stack_last) instead of stopping at the stack
+	 * level that merely matches the 350 MHz GPU OPP.
+	 */
+	if (gpu_idx == mtk_opp_last)
+		return mtk_stack_last;
+
 	gpu_freq = mtk_opp_freq[gpu_idx];
 
-	for (i = 0; i <= mtk_stack_last; i++) {
-		int diff = mtk_stack_freq[i] - gpu_freq;
+	/* Firmware picks the lowest GPU OPP that satisfies Fgpu >= 1.1 * Fstack,
+	 * so commit the highest STACK OPP that still allows the requested GPU
+	 * OPP; the closest-frequency match would force the next GPU OPP up
+	 * (e.g. asking for 610 MHz with a 616 MHz stack yields 800 MHz).
+	 */
+	for (i = 0; i <= mtk_stack_last; i++)
+		if ((long long)mtk_stack_freq[i] * 11 <= (long long)gpu_freq * 10)
+			return i;
 
-		if (diff < 0)
-			diff = -diff;
-		if (best_diff < 0 || diff < best_diff) {
-			best_diff = diff;
-			best = i;
-		}
-	}
-	return best;
+	return mtk_stack_last;
 }
 
 static void mtk_dvfs_apply(unsigned int loading)
