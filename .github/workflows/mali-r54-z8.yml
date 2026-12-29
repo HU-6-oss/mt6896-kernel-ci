@@ -112,6 +112,11 @@ jobs:
       - name: 编译 r54 三个模块
         run: |
           set -e
+          # xaga 5.10.269 的 mtk_platform_debug_dump_cpu.c 用 task->__state /
+          # TASK_FROZEN；Z8 5.10.246 只有 task->state，没有 TASK_FROZEN。
+          DUMP_CPU=src/drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard/platform/mtk_platform_common/mtk_platform_debug_dump_cpu.c
+          sed -i 's/(task->__state & TASK_FROZEN)/0/; s/task->__state/task->state/g' "$DUMP_CPU"
+          grep -n '__state\|TASK_FROZEN' "$DUMP_CPU" || true
           CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
           echo "clang include: $CLANG_INC"
           test -f "$CLANG_INC/stdarg.h"
