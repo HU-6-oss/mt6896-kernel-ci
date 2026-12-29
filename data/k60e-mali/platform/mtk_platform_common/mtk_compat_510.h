@@ -6,6 +6,9 @@
  * These are intentionally conservative: query functions report "unavailable"
  * and tuning knobs become no-ops, so the 5.10 GED/GPUFREQ implementation stays
  * authoritative for DVFS decisions.
+ *
+ * Implemented as macros (not static inline) because the kernel's inline macro
+ * makes static inline emit global symbols in these mixed-header builds.
  */
 #ifndef _MTK_COMPAT_510_H_
 #define _MTK_COMPAT_510_H_
@@ -24,111 +27,36 @@
 /* ged_gpu_power_state enum already comes from the newer GED header in this tree. */
 
 /* 6.12 IRQ monitor (AEE) hook: not present on 5.10 */
-static inline void irq_mon_aee_period_set(unsigned int irq, unsigned int period_ns)
-{
-}
+#define irq_mon_aee_period_set(irq, period_ns) do { (void)(irq); (void)(period_ns); } while (0)
 
 /* GPU utilization counters: 5.10 only exposes a single loading counter */
-static inline int ged_dvfs_get_util_3d(void)
-{
-	/* 5.10 GED exports only the combined loading counter */
-	return -1;
-}
-
-static inline int ged_dvfs_get_util_ta(void)
-{
-	return -1;
-}
-
-static inline int ged_dvfs_get_util_comp(void)
-{
-	return -1;
-}
-
-static inline int ged_dvfs_get_util_active(void)
-{
-	return -1;
-}
+#define ged_dvfs_get_util_3d() (-1)
+#define ged_dvfs_get_util_ta() (-1)
+#define ged_dvfs_get_util_comp() (-1)
+#define ged_dvfs_get_util_active() (-1)
 
 /* last-commit bookkeeping: 5.10 has a single GPU commit index */
-static inline unsigned long ged_dvfs_get_last_commit_top_idx(void)
-{
-	return ged_dvfs_get_last_commit_idx();
-}
-
-static inline unsigned long ged_dvfs_get_last_commit_stack_idx(void)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_idx(void)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_idx_test(int commit_idx)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_top_idx(void)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_top_idx_test(int commit_idx)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_stack_idx(void)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_stack_idx_test(int commit_idx)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_dual(void)
-{
-	return 0;
-}
-
-static inline unsigned long ged_dvfs_write_sysram_last_commit_dual_test(int top_idx, int stack_idx)
-{
-	return 0;
-}
+#define ged_dvfs_get_last_commit_top_idx() (ged_dvfs_get_last_commit_idx())
+#define ged_dvfs_get_last_commit_stack_idx() (0UL)
+#define ged_dvfs_write_sysram_last_commit_idx() (0UL)
+#define ged_dvfs_write_sysram_last_commit_idx_test(commit_idx) ((void)(commit_idx), 0UL)
+#define ged_dvfs_write_sysram_last_commit_top_idx() (0UL)
+#define ged_dvfs_write_sysram_last_commit_top_idx_test(commit_idx) ((void)(commit_idx), 0UL)
+#define ged_dvfs_write_sysram_last_commit_stack_idx() (0UL)
+#define ged_dvfs_write_sysram_last_commit_stack_idx_test(commit_idx) ((void)(commit_idx), 0UL)
+#define ged_dvfs_write_sysram_last_commit_dual() (0UL)
+#define ged_dvfs_write_sysram_last_commit_dual_test(top_idx, stack_idx) \
+	((void)(top_idx), (void)(stack_idx), 0UL)
 
 /* DVFS governor knobs introduced after 5.10 */
-static inline unsigned int ged_dvfs_get_gov_mask_enable(void)
-{
-	return 0;
-}
-
-static inline void ged_dvfs_set_gov_mask_enable(unsigned int enable)
-{
-}
-
-static inline unsigned int ged_dvfs_get_desire_mask(void)
-{
-	return 0;
-}
-
-static inline int ged_dvfs_get_dcs_enable(void)
-{
-	return -1;
-}
-
-static inline int ged_dvfs_update_step_size(int low_step, int med_step, int high_step)
-{
-	return 0;
-}
-
-static inline void ged_set_apo_api_sync_status(int apo_api_sync_status)
-{
-}
+#define ged_dvfs_get_gov_mask_enable() (0U)
+#define ged_dvfs_set_gov_mask_enable(enable) do { (void)(enable); } while (0)
+#define ged_dvfs_get_desire_mask() (0U)
+#define ged_dvfs_get_dcs_enable() (-1)
+#define ged_dvfs_update_step_size(low_step, med_step, high_step) \
+	((void)(low_step), (void)(med_step), (void)(high_step), 0)
+#define ged_set_apo_api_sync_status(apo_api_sync_status) \
+	do { (void)(apo_api_sync_status); } while (0)
 
 /* 5.10 has no gpufreq_dual_commit(). Commit the GPU domain only: the gpufreq
  * backend derives the STACK OPP itself under the hardware constraint
@@ -136,10 +64,7 @@ static inline void ged_set_apo_api_sync_status(int apo_api_sync_status)
  * (which dual-buck remaps to STACK) would index the 40-entry STACK table with
  * a 6-entry GPU index.
  */
-static inline int gpufreq_dual_commit(int gpu_oppidx, int stack_oppidx)
-{
-	(void)stack_oppidx;
-	return gpufreq_commit(TARGET_GPU, gpu_oppidx);
-}
+#define gpufreq_dual_commit(gpu_oppidx, stack_oppidx) \
+	((void)(stack_oppidx), gpufreq_commit(TARGET_GPU, (gpu_oppidx)))
 
 #endif /* _MTK_COMPAT_510_H_ */
