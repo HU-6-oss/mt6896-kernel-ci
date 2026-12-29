@@ -79,6 +79,9 @@ static unsigned long mtk_last_event;
  * unreachable target would otherwise be re-sent every tick) */
 static int mtk_last_commit_target = -1;
 static int mtk_commit_ticks;
+/* last STACK OPP index accepted by gpufreq; PM power-off/on restores this
+ * instead of GED's last_commit_idx (which stays 0 = 950MHz when GED is idle) */
+int mtk_dvfs_last_stack_idx = -1;
 
 void mtk_common_ged_dvfs_commit(unsigned long ui32NewFreqID,
                                 GED_DVFS_COMMIT_TYPE eCommitType,
@@ -741,6 +744,8 @@ static void mtk_dvfs_apply(unsigned int loading)
 		 */
 		int ret = gpufreq_commit(TARGET_DEFAULT, stack_idx);
 
+		if (ret == 0)
+			mtk_dvfs_last_stack_idx = stack_idx;
 		mtk_down_ticks = 0;
 		pr_info_ratelimited(
 			"GDBG commit: %d->%d stack_idx=%d gpu_idx=%d ret=%d\n",

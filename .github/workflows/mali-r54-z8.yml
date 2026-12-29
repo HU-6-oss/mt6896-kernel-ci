@@ -126,6 +126,13 @@ jobs:
           MV=src/drivers/gpu/mediatek/mali-valhall
           cat data/k60e-mali/cfi_stub.inc >> "$MV/base/arm/memory_group_manager/memory_group_manager.c"
           cat data/k60e-mali/cfi_stub.inc >> "$MV/base/arm/protected_memory_allocator/protected_memory_allocator.c"
+          # PM 上下电保存/恢复的 g_curFreqID 取自 GED 的 last_commit_idx；GED 不调频时
+          # 恒为 0（STACK 950MHz），每次 runtime 上下电都会把频率打回最高档。
+          # 改成取内置策略实际提交的 STACK 档位。
+          CFG=$MA/platform/mt6895/mali_kbase_config_mt6895.c
+          sed -i 's/static int g_curFreqID;/static int g_curFreqID;\nextern int mtk_dvfs_get_last_policy_idx(void);/' "$CFG"
+          sed -i 's/g_curFreqID = mtk_common_ged_dvfs_get_last_commit_idx();/g_curFreqID = mtk_dvfs_get_last_policy_idx();/' "$CFG"
+          grep -n "mtk_dvfs_get_last_policy_idx" "$CFG"
           grep -A10 mt6895 "$MA/Makefile" | head -12
           grep -n "building r" "$MA/Kbuild-mtk-custom-env"
 

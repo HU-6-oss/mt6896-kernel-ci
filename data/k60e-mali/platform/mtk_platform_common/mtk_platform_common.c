@@ -456,6 +456,23 @@ int mtk_common_ged_dvfs_get_last_commit_idx(void)
 #endif
 }
 
+/* Frequency to restore after the GPU runtime-suspends: prefer the STACK OPP
+ * actually committed by the in-driver policy; GED's last_commit_idx is 0
+ * (950MHz) when GED is not driving DVFS.
+ */
+int mtk_dvfs_get_last_policy_idx(void)
+{
+#if IS_ENABLED(CONFIG_MALI_MIDGARD_DVFS) && IS_ENABLED(CONFIG_MALI_MTK_DVFS_POLICY)
+	extern int mtk_dvfs_last_stack_idx;
+
+	if (mtk_dvfs_last_stack_idx >= 0)
+		return mtk_dvfs_last_stack_idx;
+	return (int)ged_dvfs_get_last_commit_idx();
+#else
+	return -1;
+#endif
+}
+
 int mtk_common_ged_dvfs_get_last_commit_top_idx(void)
 {
 #if IS_ENABLED(CONFIG_MALI_MIDGARD_DVFS) && IS_ENABLED(CONFIG_MALI_MTK_DVFS_POLICY)
