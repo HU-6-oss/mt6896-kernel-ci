@@ -92,6 +92,15 @@ jobs:
           # 覆盖源树头文件，保证编译器命中的是 Z8 的 kAPI 结构体布局
           cp -a z8kh/include/. src/include/
           cp -a z8kh/arch/arm64/include/. src/arch/arm64/include/
+          # Z8 的 sched.h 在 CONFIG_PEM_HEAT_LIMIT 下 include vivo 私有头
+          # drivers/pem/include/heatlimit.h；kheaders 不包含 drivers/。这里只需
+          # struct tg_task 的前置声明（task_struct 里是一个指针，布局不变）。
+          mkdir -p src/drivers/pem/include
+          echo '#ifndef _PEM_HEATLIMIT_H' > src/drivers/pem/include/heatlimit.h
+          echo '#define _PEM_HEATLIMIT_H' >> src/drivers/pem/include/heatlimit.h
+          echo 'struct tg_task;' >> src/drivers/pem/include/heatlimit.h
+          echo '#endif' >> src/drivers/pem/include/heatlimit.h
+          cat src/drivers/pem/include/heatlimit.h
           # auto.conf 是 xaga 树 Kbuild 用的 make 级配置，kheaders 里没有它，保持不动
           test -f src/include/config/auto.conf
           touch src/include/config/auto.conf src/include/generated/autoconf.h
