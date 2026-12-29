@@ -1068,6 +1068,7 @@ void __cfi_check(uint64_t id, void *ptr, void *diag)
 Z8_CFI_THUNK(debugfs_attr_read);
 Z8_CFI_THUNK(debugfs_attr_write);
 Z8_CFI_THUNK(default_llseek);
+Z8_CFI_THUNK(delayed_work_timer_fn);
 Z8_CFI_THUNK(dma_fence_default_wait);
 Z8_CFI_THUNK(generic_file_llseek);
 Z8_CFI_THUNK(no_llseek);

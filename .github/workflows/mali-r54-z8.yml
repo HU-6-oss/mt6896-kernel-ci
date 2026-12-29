@@ -92,6 +92,13 @@ jobs:
           # 覆盖源树头文件，保证编译器命中的是 Z8 的 kAPI 结构体布局
           cp -a z8kh/include/. src/include/
           cp -a z8kh/arch/arm64/include/. src/arch/arm64/include/
+          # INIT_DELAYED_WORK 把 delayed_work_timer_fn 直接内联成指向内核函数的
+          # ADRP+ADD 指针，timer 触发时 legacy CFI 报
+          # CFI failure (target: delayed_work_timer_fn)；改为模块内 thunk
+          # (__z8_cfi_jt_delayed_work_timer_fn，定义在 mtk_platform_common.c)。
+          WQ=src/include/linux/workqueue.h
+          sed -i 's/delayed_work_timer_fn/__z8_cfi_jt_delayed_work_timer_fn/g' "$WQ"
+          grep -n "delayed_work_timer_fn" "$WQ" | head -8
           # kheaders 不带 drivers/ 下的 vivo 私有头和 linux/rseq.h；
           # 用 data/z8-stubs/ 补齐（heatlimit.h 仅前置声明 struct tg_task，
           # rseq.h 仅引入 uapi/linux/rseq.h，stub 函数由 Z8 sched.h 定义）。
