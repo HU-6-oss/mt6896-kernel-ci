@@ -127,9 +127,7 @@ jobs:
               }
             tail -5 "$log"
           }
-          build_one kbase.log     M=drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard
-          build_one mgm.log       M=drivers/gpu/mediatek/mali-valhall/base/arm/memory_group_manager CONFIG_MALI_MEMORY_GROUP_MANAGER=y
-          build_one protalloc.log M=drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y
+          build_one mali.log M=drivers/gpu/mediatek/mali-valhall             CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y
           find src/drivers/gpu/mediatek/mali-valhall -name '*.ko' -ls
 
       - name: 收集 / strip / 重定向到 Z8
@@ -165,6 +163,7 @@ jobs:
             out_ko/*.ko
             out_ko
             retarget.log
+            mali.log
             kbase.log
             mgm.log
             protalloc.log
