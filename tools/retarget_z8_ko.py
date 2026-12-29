@@ -130,6 +130,56 @@ def patch_modinfo(d, vermagic):
     return bytes(buf)
 
 
+CFI_THUNKS = [
+    'debugfs_attr_read', 'debugfs_attr_write', 'default_llseek',
+    'dma_fence_default_wait', 'generic_file_llseek', 'no_llseek',
+    'param_get_int', 'param_get_uint', 'seq_lseek', 'seq_read',
+    'simple_attr_release', 'simple_open', 'single_release',
+    'trace_event_raw_init', 'trace_event_reg',
+]
+
+
+def symtab_raw(d):
+    """Return [(name, shndx, info)] in raw symtab index order."""
+    sec = get_sec(d, '.symtab')
+    strsec = elf_sections(d)[sec['link']]
+    strs = d[strsec['off']:strsec['off'] + strsec['size']]
+    out = []
+    for i in range(sec['size'] // 24):
+        o = sec['off'] + i * 24
+        st_name, st_info, st_other, st_shndx, st_value, st_size = struct.unpack_from('<IBBHQQ', d, o)
+        e = strs.find(b'\0', st_name)
+        out.append((strs[st_name:e].decode('utf-8', 'replace'), st_shndx, st_info))
+    return out
+
+
+def redirect_cfi_thunks(d):
+    """Point ABS64 relocations for address-taken kernel functions at local thunks."""
+    buf = bytearray(d)
+    syms = symtab_raw(d)
+    thunk_idx = {}
+    for i, (name, shndx, info) in enumerate(syms):
+        if name.startswith('__z8_cfi_jt_') and shndx != 0:
+            thunk_idx[name[len('__z8_cfi_jt_'):]] = i
+    rewrote = {}
+    for sec in elf_sections(buf):
+        if sec['type'] != 4 or sec['entsize'] != 24:  # SHT_RELA
+            continue
+        for i in range(sec['size'] // 24):
+            o = sec['off'] + i * 24
+            r_off, r_info, r_add = struct.unpack_from('<QQq', buf, o)
+            symidx = r_info >> 32
+            rtype = r_info & 0xffffffff
+            if rtype != 257 or symidx >= len(syms):  # R_AARCH64_ABS64
+                continue
+            name, shndx, info = syms[symidx]
+            if shndx != 0 or name not in thunk_idx:
+                continue
+            struct.pack_into('<QQq', buf, o, r_off, (thunk_idx[name] << 32) | rtype, 0)
+            rewrote[name] = rewrote.get(name, 0) + 1
+    return bytes(buf), rewrote
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--crc', required=True)
@@ -203,6 +253,10 @@ def main():
     for p, d in data.items():
         out = rewrite_versions(d, desired[p])
         out = patch_modinfo(out, a.vermagic)
+        if not a.verify:
+            out, rw = redirect_cfi_thunks(out)
+            if rw:
+                print(f'  cfi thunks {os.path.basename(p)}: {rw}')
         assert read_vermagic(out) == a.vermagic
         got = {name: crc for crc, name in read_versions(out)}
         for crc, name in desired[p]:

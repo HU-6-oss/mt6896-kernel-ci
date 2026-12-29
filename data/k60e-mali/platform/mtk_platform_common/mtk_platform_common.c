@@ -1046,3 +1046,39 @@ void __cfi_check(uint64_t id, void *ptr, void *diag)
 {
 }
 #endif
+
+#ifdef CONFIG_CFI_CLANG
+/*
+ * Legacy CFI requires pointers to external functions to go through a local
+ * thunk (clang would emit __cfi_jt_* with -fsanitize=cfi).  Since this module
+ * is built without CFI instrumentation, provide explicit thunks for every
+ * kernel function whose address is stored in module data, and let
+ * retarget_z8_ko.py redirect ABS64 relocations to them.
+ */
+#define Z8_CFI_THUNK(name) \
+	__asm__(".pushsection .text\n" \
+		".globl __z8_cfi_jt_" #name "\n" \
+		"__z8_cfi_jt_" #name ":\n" \
+		"stp x29, x30, [sp, #-16]!\n" \
+		"bl " #name "\n" \
+		"ldp x29, x30, [sp], #16\n" \
+		"ret\n" \
+		".popsection\n")
+
+Z8_CFI_THUNK(debugfs_attr_read);
+Z8_CFI_THUNK(debugfs_attr_write);
+Z8_CFI_THUNK(default_llseek);
+Z8_CFI_THUNK(dma_fence_default_wait);
+Z8_CFI_THUNK(generic_file_llseek);
+Z8_CFI_THUNK(no_llseek);
+Z8_CFI_THUNK(param_get_int);
+Z8_CFI_THUNK(param_get_uint);
+Z8_CFI_THUNK(seq_lseek);
+Z8_CFI_THUNK(seq_read);
+Z8_CFI_THUNK(simple_attr_release);
+Z8_CFI_THUNK(simple_open);
+Z8_CFI_THUNK(single_release);
+Z8_CFI_THUNK(trace_event_raw_init);
+Z8_CFI_THUNK(trace_event_reg);
+#undef Z8_CFI_THUNK
+#endif
