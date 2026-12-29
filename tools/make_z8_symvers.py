@@ -15,7 +15,7 @@ def main():
     base = json.load(open(src))
     with open(dst, 'w', newline='\n') as f:
         for name in sorted(base):
-            f.write("0x%08x\t%s\tvmlinux\tEXPORT_SYMBOL\n" % (int(base[name]) & 0xffffffff, name))
+            f.write("0x%08x\t%s\tvmlinux\tEXPORT_SYMBOL\t\n" % (int(base[name]) & 0xffffffff, name))
     print('wrote %s: %d symbols' % (dst, len(base)))
 
 
