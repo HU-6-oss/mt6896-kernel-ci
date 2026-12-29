@@ -115,6 +115,10 @@ jobs:
           # Android16 (a16w) 的 r54p1-11eac0 源码 + repo 里那组 5.10 补丁。
           cp -a data/a16w-src/. "$MA/"
           cp -a data/k60e-mali/. "$MA/"
+          # base/arm 两个模块不编译 mtk_platform_common.c，也各自补一份 __cfi_check
+          MV=src/drivers/gpu/mediatek/mali-valhall
+          cat data/k60e-mali/cfi_stub.inc >> "$MV/base/arm/memory_group_manager/memory_group_manager.c"
+          cat data/k60e-mali/cfi_stub.inc >> "$MV/base/arm/protected_memory_allocator/protected_memory_allocator.c"
           grep -A10 mt6895 "$MA/Makefile" | head -12
           grep -n "building r" "$MA/Kbuild-mtk-custom-env"
 
