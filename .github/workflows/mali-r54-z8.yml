@@ -126,7 +126,9 @@ jobs:
             echo "=== build $log: $* ==="
             make -C src -j"$(nproc)" $COMMON KCFLAGS="$KCFLAGS" \
               CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
-              MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 "$@" modules > "$log" 2>&1 || {
+              MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 \
+              CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y \
+              "$@" > "$log" 2>&1 || {
                 echo "=== $log 错误摘要 ==="
                 grep -niE "error:|Error [0-9]" "$log" | head -30
                 echo "=== tail ==="
@@ -135,7 +137,9 @@ jobs:
               }
             tail -5 "$log"
           }
-          build_one mali.log M=drivers/gpu/mediatek/mali-valhall             CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y
+          build_one mali.log drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard/
+          build_one mali.log drivers/gpu/mediatek/mali-valhall/base/arm/memory_group_manager/
+          build_one mali.log drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator/
           find src/drivers/gpu/mediatek/mali-valhall -name '*.ko' -ls
 
       - name: 收集 / strip / 重定向到 Z8
