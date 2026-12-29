@@ -128,7 +128,7 @@ jobs:
               CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
               MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 \
               CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y \
-              "$@" > "$log" 2>&1 || {
+              "$@" modules > "$log" 2>&1 || {
                 echo "=== $log 错误摘要 ==="
                 grep -niE "error:|Error [0-9]" "$log" | head -30
                 echo "=== tail ==="
@@ -137,9 +137,11 @@ jobs:
               }
             tail -5 "$log"
           }
-          build_one mali.log drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard/
-          build_one mali.log drivers/gpu/mediatek/mali-valhall/base/arm/memory_group_manager/
-          build_one mali.log drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator/
+          # 外部 M= 构建时 midgard 的 $(src) 是 ./gpu/arm/midgard，Makefile 会把它
+          # 拼成 $(srctree)/./gpu/arm/midgard；用软链让这个路径指向真实目录。
+          ln -sfn drivers/gpu/mediatek/mali-valhall/gpu src/gpu
+          ls -l src/gpu/arm/midgard/ipa/Kbuild
+          build_one mali.log M=drivers/gpu/mediatek/mali-valhall
           find src/drivers/gpu/mediatek/mali-valhall -name '*.ko' -ls
 
       - name: 收集 / strip / 重定向到 Z8
