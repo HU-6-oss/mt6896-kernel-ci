@@ -139,6 +139,13 @@ jobs:
           # xaga 5.10.269 用 mk_vma_flags(VMA_NORESERVE_BIT)；Z8 5.10.246 的
           # shmem_file_setup() 仍接老式 VM_* flags，对应 VM_NORESERVE。
           grep -rl 'VMA_NORESERVE_BIT\|mk_vma_flags' src/drivers/gpu/mediatek/mali-valhall             | xargs -r sed -i 's/mk_vma_flags(VMA_NORESERVE_BIT)/VM_NORESERVE/g'
+          # Z8 5.10.246 DT 的 protected-memory-allocator 节点属性名用下划线
+          # (protected_reserve_size/gpr_id/gpr_offset/gmpu_table_size)，与 Z8
+          # 原厂 mali_prot_alloc_mt6895_r38 一致；a16w 源码读连字符名会 -ENODEV，
+          # 导致节点无人绑定、kbase probe 返回 -EPROBE_DEFER（无 /dev/mali0）。
+          PROT_ALLOC=src/drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator/protected_memory_allocator.c
+          sed -i 's/"gmpu-table-size"/"gmpu_table_size"/; s/"gpr-id"/"gpr_id"/; s/"gpr-offset"/"gpr_offset"/; s/"protected-reserve-size"/"protected_reserve_size"/' "$PROT_ALLOC"
+          grep -n '"gmpu_table_size"\|"gpr_id"\|"gpr_offset"\|"protected_reserve_size"' "$PROT_ALLOC"
           CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
           echo "clang include: $CLANG_INC"
           test -f "$CLANG_INC/stdarg.h"
