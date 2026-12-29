@@ -101,11 +101,6 @@ jobs:
           # drivers/ 里；预编译 r54 模块也没引用 perf_tracker，直接关掉该分支。
           sed -i '/^#define CONFIG_MTK_PERF_TRACKER /d' src/include/generated/autoconf.h
           grep -c CONFIG_MTK_PERF_TRACKER src/include/generated/autoconf.h || true
-          # Z8 的 CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT 会经 mtk_ddk_define.h 打开
-          # CONFIG_MALI_MTK_DVFS_POLICY，引入 Z8 原厂 GED 没有的新 DVFS 符号；
-          # K60E 预编译 r54 模块也没有这些引用，这里同步关掉。
-          sed -i '/^#define CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT /d' src/include/generated/autoconf.h
-          grep -c CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT src/include/generated/autoconf.h || true
           # auto.conf 是 xaga 树 Kbuild 用的 make 级配置，kheaders 里没有它，保持不动
           test -f src/include/config/auto.conf
           touch src/include/config/auto.conf src/include/generated/autoconf.h
@@ -155,7 +150,7 @@ jobs:
             make -C src -j"$(nproc)" $COMMON KCFLAGS="$KCFLAGS" \
               CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
               MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 \
-              CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT=n \
+              CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT=y CONFIG_MALI_MTK_MEMTRACK=y \
               CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y \
               "$@" modules > "$log" 2>&1 || {
                 echo "=== $log 错误摘要 ==="
