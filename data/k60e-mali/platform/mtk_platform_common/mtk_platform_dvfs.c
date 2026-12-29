@@ -75,6 +75,10 @@ static bool counter_unchange;
 static unsigned long mtk_ged_last_commit;
 /* jiffies of the last utilisation sample from kbase's DVFS hrtimer */
 static unsigned long mtk_last_event;
+/* same-target IPI throttle (policy runs every 20ms; async commits mean an
+ * unreachable target would otherwise be re-sent every tick) */
+static int mtk_last_commit_target = -1;
+static int mtk_commit_ticks;
 
 void mtk_common_ged_dvfs_commit(unsigned long ui32NewFreqID,
                                 GED_DVFS_COMMIT_TYPE eCommitType,
@@ -192,7 +196,32 @@ void mtk_common_cal_gpu_utilization(unsigned int *pui32Loading,
 	 * cycle. Never mix them with a wall-clock denominator: the hrtimer
 	 * runs continuously, and a mismatched unit skews the result 256x.
 	 */
-	delta_time = max(diff->time_busy[0] + diff->time_idle[0], 1u);
+	delta_time = diff->time_busy[0] + diff->time_idle[0];
+
+	/* With the old stock 5.10 GED the PM counters can stop updating while
+	 * the hrtimer keeps firing, pinning utilisation at its last value
+	 * (seen as util=100 forever after a load). Two identical readings mean
+	 * nothing was accounted in this window -> report idle instead.
+	 */
+	{
+		static u64 last_busy, last_idle;
+		static bool have_last;
+
+		if (have_last && diff->time_busy[0] == last_busy &&
+		    diff->time_idle[0] == last_idle) {
+			if (pui32Loading)
+				*pui32Loading = 0;
+			if (pui32Idle)
+				*pui32Idle = 100;
+			return;
+		}
+		last_busy = diff->time_busy[0];
+		last_idle = diff->time_idle[0];
+		have_last = true;
+	}
+
+	if (delta_time == 0)
+		delta_time = 1;
 	for (index = 0; index < NUM_PERF_COUNTERS; index++) {
 		// delta time should be the same for all PMU, so simply reuse it
 		utilisation[index] = (100 * diff->time_busy[index]) / delta_time;
@@ -688,12 +717,21 @@ static void mtk_dvfs_apply(unsigned int loading)
 		mtk_down_ticks = 0;
 		mtk_hold_ticks = 0;
 		mtk_up_ticks = 0;
+		mtk_last_commit_target = -1;
+		mtk_commit_ticks = 0;
 		return;
 	}
 
 	if (target != cur_idx) {
 		int gpu_idx = mtk_opp_index[target];
 		int stack_idx = mtk_stack_idx_for_gpu(target);
+
+		if (target == mtk_last_commit_target && ++mtk_commit_ticks < 25) {
+			mtk_down_ticks = 0;
+			return;	/* don't re-send the same OPP for 0.5s */
+		}
+		mtk_last_commit_target = target;
+		mtk_commit_ticks = 0;
 		/* Submit exactly like the stock driver: one TARGET_DEFAULT commit
 		 * with the GPU OPP index. With gpueb enabled the request is
 		 * forwarded to the firmware, which only honours the STACK-domain
