@@ -1031,3 +1031,15 @@ void mtk_common_print_backtrace_for_task(struct kbase_device *kbdev, struct task
 	dev_err(kbdev->dev, "kernel config of STACKTRACE is disabled\n");
 #endif /* CONFIG_STACKTRACE */
 }
+
+/*
+ * Z8 5.10 kernel uses legacy Clang CFI (CONFIG_CFI_CLANG): cfi_slowpath()
+ * destroys unchecked modules, so a module must expose __cfi_check.  We build
+ * this module without instrumentation (no KCFI); this stub accepts all calls
+ * from the kernel into the module.
+ */
+#ifdef CONFIG_CFI_CLANG
+void __cfi_check(unsigned long id, void *ptr, void *diag)
+{
+}
+#endif

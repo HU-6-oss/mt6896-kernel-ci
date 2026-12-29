@@ -149,7 +149,7 @@ jobs:
             echo "=== build $log: $* ==="
             make -C src -j"$(nproc)" $COMMON KCFLAGS="$KCFLAGS" \
               CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
-              MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 \
+              MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 CONFIG_CFI= \
               CONFIG_MTK_GPU_COMMON_DVFS_SUPPORT=y CONFIG_MALI_MTK_MEMTRACK=y \
               CONFIG_MALI_MEMORY_GROUP_MANAGER=y CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y \
               "$@" modules > "$log" 2>&1 || {
