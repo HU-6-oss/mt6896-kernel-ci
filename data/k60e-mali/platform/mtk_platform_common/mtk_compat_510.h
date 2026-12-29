@@ -21,14 +21,7 @@
 #define GPU_PWR_ON POWER_ON
 #endif
 
-/* 6.12 introduced an enum for the GPU clock switch notification */
-#ifndef GED_POWER_ON
-enum ged_gpu_power_state {
-	GED_POWER_OFF = 0,
-	GED_SLEEP,
-	GED_POWER_ON,
-};
-#endif
+/* ged_gpu_power_state enum already comes from the newer GED header in this tree. */
 
 /* 6.12 IRQ monitor (AEE) hook: not present on 5.10 */
 static inline void irq_mon_aee_period_set(unsigned int irq, unsigned int period_ns)
