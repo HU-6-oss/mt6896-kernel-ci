@@ -73,6 +73,8 @@ static bool counter_unchange;
 #if IS_ENABLED(CONFIG_MALI_MIDGARD_DVFS) && IS_ENABLED(CONFIG_MALI_MTK_DVFS_POLICY)
 /* jiffies of the last GED-driven frequency commit (0 = never) */
 static unsigned long mtk_ged_last_commit;
+/* jiffies of the last utilisation sample from kbase's DVFS hrtimer */
+static unsigned long mtk_last_event;
 
 void mtk_common_ged_dvfs_commit(unsigned long ui32NewFreqID,
                                 GED_DVFS_COMMIT_TYPE eCommitType,
@@ -736,9 +738,16 @@ static void mtk_dvfs_policy_fn(struct work_struct *work)
 		pr_info("mtk-gpufreq: runtime tune applied (hysteresis 10ms, dvfs 20ms)\n");
 	}
 
-	/* Frequency arbitration lives in kbase_platform_dvfs_event(), driven by
-	 * kbase's own DVFS hrtimer. This work only does one-time setup.
+	/* Frequency arbitration normally runs in kbase_platform_dvfs_event(),
+	 * driven by kbase's DVFS hrtimer. Once the GPU goes idle and runtime
+	 * suspends, that hrtimer stops and the policy would stay stuck on the
+	 * last OPP committed during the workload (e.g. 950/880 MHz while idle).
+	 * Keep stepping down from this always-running workqueue when no
+	 * samples have arrived recently.
 	 */
+	if (mtk_last_event &&
+	    time_after(jiffies, mtk_last_event + msecs_to_jiffies(120)))
+		mtk_dvfs_apply(0);
 
 out:
 	if (mtk_dvfs_policy_running)
@@ -759,6 +768,8 @@ int kbase_platform_dvfs_event(struct kbase_device *kbdev, u32 utilisation)
 
 	if (!kbdev->pm.backend.gpu_ready)
 		return 0;
+
+	mtk_last_event = jiffies;
 
 	if (mtk_opp_last < 0) {
 		mtk_opp_table_init();
