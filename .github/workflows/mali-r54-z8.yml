@@ -55,7 +55,6 @@ jobs:
             arch/arm64/configs/vendor/xiaomi_mt6895.config \
             arch/arm64/configs/vendor/xaga.config
           cp .config "$GITHUB_WORKSPACE/out.config"
-          rm -f .config
           rm -rf include/config include/generated
           echo "=m 条目: $(grep -c '=m$' "$GITHUB_WORKSPACE/out.config")"
 
@@ -69,18 +68,18 @@ jobs:
           CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 \
           HOSTCC=$CLANG_BIN/clang HOSTCXX=$CLANG_BIN/clang++"
           echo "COMMON=$COMMON" >> "$GITHUB_ENV"
-          ./src/scripts/config --file out.config \
+          ./src/scripts/config --file src/.config \
             -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d WERROR -e MODPOST_WARN \
             -e SECTION_MISMATCH_WARN_ONLY -d LOCALVERSION_AUTO
-          make -C src O="$PWD/out" $COMMON KCONFIG_CONFIG="$PWD/out.config" olddefconfig
-          make -C src O="$PWD/out" -j"$(nproc)" $COMMON KCONFIG_CONFIG="$PWD/out.config" \
-            modules_prepare > prepare.log 2>&1 || {
+          make -C src $COMMON olddefconfig
+          cp src/.config out.config
+          make -C src -j"$(nproc)" $COMMON modules_prepare > prepare.log 2>&1 || {
               echo "=== modules_prepare 失败 ==="
               grep -niE "error:|Error [0-9]" prepare.log | head -20
               tail -20 prepare.log
               exit 1
             }
-          ls -l out/include/config/auto.conf out/include/generated/autoconf.h
+          ls -l src/include/config/auto.conf src/include/generated/autoconf.h
 
       - name: 覆盖 Z8 5.10.246 精确头文件（kheaders）
         run: |
@@ -90,22 +89,20 @@ jobs:
           test -f z8kh/include/generated/utsrelease.h
           grep UTS_RELEASE z8kh/include/generated/utsrelease.h
           grep -q 'CONFIG_IKHEADERS 1' z8kh/include/generated/autoconf.h
-          # 源树与 objtree 都覆盖，保证编译器命中的是 Z8 的 kAPI 结构体布局
+          # 覆盖源树头文件，保证编译器命中的是 Z8 的 kAPI 结构体布局
           cp -a z8kh/include/. src/include/
           cp -a z8kh/arch/arm64/include/. src/arch/arm64/include/
-          cp -a z8kh/include/. out/include/
-          cp -a z8kh/arch/arm64/include/. out/arch/arm64/include/
           # auto.conf 是 xaga 树 Kbuild 用的 make 级配置，kheaders 里没有它，保持不动
-          test -f out/include/config/auto.conf
-          touch out/include/config/auto.conf out/include/generated/autoconf.h
-          echo "autoconf sha256: $(sha256sum out/include/generated/autoconf.h)"
-          echo "utsrelease: $(grep UTS_RELEASE out/include/generated/utsrelease.h)"
+          test -f src/include/config/auto.conf
+          touch src/include/config/auto.conf src/include/generated/autoconf.h
+          echo "autoconf sha256: $(sha256sum src/include/generated/autoconf.h)"
+          echo "utsrelease: $(grep UTS_RELEASE src/include/generated/utsrelease.h)"
 
       - name: 生成 Z8 版 Module.symvers
         run: |
           set -e
-          python3 tools/make_z8_symvers.py data/z8-crc-baseline.json out/Module.symvers
-          head -3 out/Module.symvers
+          python3 tools/make_z8_symvers.py data/z8-crc-baseline.json src/Module.symvers
+          head -3 src/Module.symvers
 
       - name: 编译 r54 三个模块
         run: |
@@ -119,8 +116,7 @@ jobs:
           build_one() {
             log="$1"; shift
             echo "=== build $log: $* ==="
-            make -C src O="$PWD/out" -j"$(nproc)" $COMMON \
-              KCONFIG_CONFIG="$PWD/out.config" KCFLAGS="$KCFLAGS" \
+            make -C src -j"$(nproc)" $COMMON KCFLAGS="$KCFLAGS" \
               CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
               MTK_PLATFORM=mt6895 MTK_PLATFORM_VERSION=mt6895 "$@" modules > "$log" 2>&1 || {
                 echo "=== $log 错误摘要 ==="
@@ -131,10 +127,9 @@ jobs:
               }
             tail -5 "$log"
           }
-          SRC="$PWD/src"
-          build_one kbase.log     M="$SRC/drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard"
-          build_one mgm.log       M="$SRC/drivers/gpu/mediatek/mali-valhall/base/arm/memory_group_manager" CONFIG_MALI_MEMORY_GROUP_MANAGER=y
-          build_one protalloc.log M="$SRC/drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator" CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y
+          build_one kbase.log     M=drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard
+          build_one mgm.log       M=drivers/gpu/mediatek/mali-valhall/base/arm/memory_group_manager CONFIG_MALI_MEMORY_GROUP_MANAGER=y
+          build_one protalloc.log M=drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y
           find src/drivers/gpu/mediatek/mali-valhall -name '*.ko' -ls
 
       - name: 收集 / strip / 重定向到 Z8
@@ -162,6 +157,7 @@ jobs:
           for f in out_ko/*.ko; do echo "$(sha256sum "$f")"; done
 
       - name: 上传
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mali-r54-z8
