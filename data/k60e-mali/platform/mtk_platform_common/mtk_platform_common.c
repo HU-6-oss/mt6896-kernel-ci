@@ -1039,6 +1039,9 @@ void mtk_common_print_backtrace_for_task(struct kbase_device *kbdev, struct task
  * from the kernel into the module.
  */
 #ifdef CONFIG_CFI_CLANG
+/* CFI shadow indexes modules by __cfi_check page; must be page aligned. */
+void __cfi_check(uint64_t id, void *ptr, void *diag)
+	__attribute__((aligned(PAGE_SIZE)));
 void __cfi_check(uint64_t id, void *ptr, void *diag)
 {
 }
