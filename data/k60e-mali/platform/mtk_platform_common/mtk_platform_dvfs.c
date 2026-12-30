@@ -191,8 +191,14 @@ void mtk_common_cal_gpu_utilization(unsigned int *pui32Loading,
 
 	diff = &kbdev->pm.backend.metrics.dvfs_diff;
 
-	kbase_pm_get_dvfs_metrics(kbdev, &kbdev->pm.backend.metrics.dvfs_last,
-				  diff);
+	{
+		static struct kbasep_pm_metrics mtk_cal_last;
+
+		/* GED calls this on its own schedule; sharing the policy hrtimer's
+		 * dvfs_last snapshot starved the window (loading always 0).
+		 */
+		kbase_pm_get_dvfs_metrics(kbdev, &mtk_cal_last, diff);
+	}
 
 	/* time_busy and time_idle share the same unit (1 << KBASE_PM_TIME_SHIFT
 	 * ns) and sum to the elapsed window, so their ratio is the honest duty
