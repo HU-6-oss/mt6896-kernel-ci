@@ -160,6 +160,11 @@ jobs:
           PROT_ALLOC=src/drivers/gpu/mediatek/mali-valhall/base/arm/protected_memory_allocator/protected_memory_allocator.c
           sed -i 's/"gmpu-table-size"/"gmpu_table_size"/; s/"gpr-id"/"gpr_id"/; s/"gpr-offset"/"gpr_offset"/; s/"protected-reserve-size"/"protected_reserve_size"/' "$PROT_ALLOC"
           grep -n '"gmpu_table_size"\|"gpr_id"\|"gpr_offset"\|"protected_reserve_size"' "$PROT_ALLOC"
+          # Z8 mali DT node has no clocks (nr_clocks==0); stock r38 still creates a
+          # devfreq device. Drop a16w's early -ENODEV bail so devfreq can init.
+          DEVFRQ=src/drivers/gpu/mediatek/mali-valhall/gpu/arm/midgard/backend/gpu/mali_kbase_devfreq.c
+          sed -i 's/if (kbdev->nr_clocks == 0) {/if (0 \&\& kbdev->nr_clocks == 0) {/' "$DEVFRQ"
+          grep -n "nr_clocks == 0" "$DEVFRQ" | head -3
           CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
           echo "clang include: $CLANG_INC"
           test -f "$CLANG_INC/stdarg.h"
