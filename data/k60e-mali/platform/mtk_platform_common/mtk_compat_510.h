@@ -24,7 +24,16 @@
 #define GPU_PWR_ON POWER_ON
 #endif
 
-/* ged_gpu_power_state enum already comes from the newer GED header in this tree. */
+/* The newer GED header in this tree orders the enum OFF, SLEEP, ON (ON=2),
+ * but Z8's stock 5.10 ged.ko checks bit0 of the argument (stock r38 kbase
+ * passes 1 for power-on). Passing 2 takes the power-off branch and never arms
+ * GED's sw-vsync DVFS hrtimer. Force the Z8 5.10 ABI values. */
+#undef GED_POWER_OFF
+#undef GED_SLEEP
+#undef GED_POWER_ON
+#define GED_POWER_OFF 0
+#define GED_POWER_ON 1
+#define GED_SLEEP 2
 
 /* 6.12 IRQ monitor (AEE) hook: not present on 5.10 */
 #define irq_mon_aee_period_set(irq, period_ns) do { (void)(irq); (void)(period_ns); } while (0)
