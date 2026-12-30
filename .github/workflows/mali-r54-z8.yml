@@ -133,6 +133,11 @@ jobs:
           sed -i 's/static int g_curFreqID;/static int g_curFreqID;\nextern int mtk_dvfs_get_last_policy_idx(void);/' "$CFG"
           sed -i 's/g_curFreqID = mtk_common_ged_dvfs_get_last_commit_idx();/g_curFreqID = mtk_dvfs_get_last_policy_idx();/' "$CFG"
           grep -n "mtk_dvfs_get_last_policy_idx" "$CFG"
+          # Z8 stock 5.10 ged.ko expects GED_POWER_ON=1 (bit0 test); the tree's
+          # GED header has ON=2, which GED treats as power-off and never arms its
+          # sw-vsync DVFS timer. Force the 5.10 ABI values in the PM callbacks.
+          sed -i 's|#include <ged_dvfs.h>|#include <ged_dvfs.h>\n#include "z8_ged_abi.h"|' "$CFG"
+          grep -n "z8_ged_abi" "$CFG"
           grep -A10 mt6895 "$MA/Makefile" | head -12
           grep -n "building r" "$MA/Kbuild-mtk-custom-env"
 
