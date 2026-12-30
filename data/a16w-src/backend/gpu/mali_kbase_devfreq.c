@@ -36,6 +36,9 @@
 #include "mali_kbase_devfreq.h"
 #include <mtk_gpufreq.h>
 #include <gpufreq_v2.h>
+#if IS_ENABLED(CONFIG_MALI_MTK_DEVFREQ_GOVERNOR)
+#include <platform/mtk_platform_common/mtk_platform_devfreq_governor.h>
+#endif
 #include <platform/mtk_platform_utils.h> /* MTK_INLINE */
 #include <mtk_ddk_define.h>  /* MTK_INLINE */
 
@@ -656,24 +659,28 @@ int kbase_devfreq_init(struct kbase_device *kbdev)
 	bool free_devfreq_freq_table = true;
 
 	if (kbdev->nr_clocks == 0) {
-		dev_err(kbdev->dev, "Clock not available for devfreq\n");
-		return -ENODEV;
+		/* Z8 mali DT node has no clocks; OPP table comes from DT like stock r38 */
+		dev_info(kbdev->dev, "No clocks for devfreq, using DT OPP table\n");
+	} else {
+		for (i = 0; i < kbdev->nr_clocks; i++) {
+			if (kbdev->clocks[i])
+				kbdev->current_freqs[i] = clk_get_rate(kbdev->clocks[i]);
+		}
+		kbdev->current_nominal_freq = kbdev->current_freqs[0];
 	}
-
-	for (i = 0; i < kbdev->nr_clocks; i++) {
-		if (kbdev->clocks[i])
-			kbdev->current_freqs[i] = clk_get_rate(kbdev->clocks[i]);
-	}
-	kbdev->current_nominal_freq = kbdev->current_freqs[0];
 
 	dp = &kbdev->devfreq_profile;
 
-	dp->initial_freq = kbdev->current_freqs[0];
+	dp->initial_freq = kbdev->current_nominal_freq;
 	dp->polling_ms = 100;
 	dp->target = kbase_devfreq_target;
 	dp->get_dev_status = kbase_devfreq_status;
 	dp->get_cur_freq = kbase_devfreq_cur_freq;
 	dp->exit = kbase_devfreq_exit;
+#if IS_ENABLED(CONFIG_MALI_MTK_DEVFREQ_GOVERNOR)
+	/* stock r38: MTK profile (polling_ms=0, MTK thermal target), dummy governor */
+	mtk_devfreq_governor_update_profile(dp);
+#endif
 
 	if (kbase_devfreq_init_freq_table(kbdev, dp))
 		return -EFAULT;
