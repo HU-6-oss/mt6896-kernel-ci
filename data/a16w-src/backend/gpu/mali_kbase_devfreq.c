@@ -34,6 +34,8 @@
 #include <linux/version.h>
 #include <linux/pm_opp.h>
 #include "mali_kbase_devfreq.h"
+#include <mtk_gpufreq.h>
+#include <gpufreq_v2.h>
 #include <platform/mtk_platform_utils.h> /* MTK_INLINE */
 #include <mtk_ddk_define.h>  /* MTK_INLINE */
 
@@ -157,6 +159,14 @@ static int kbase_devfreq_target(struct device *dev, unsigned long *target_freq, 
 	}
 
 	kbase_devfreq_opp_translate(kbdev, nominal_freq, &core_mask, freqs, volts);
+
+	if (kbdev->nr_clocks == 0) {
+		/* Z8 mali DT node has no clocks; commit through stock gpufreq like r38 */
+		int oppidx = gpufreq_get_oppidx_by_freq(TARGET_DEFAULT,
+							(unsigned int)(nominal_freq / 1000));
+		if (oppidx >= 0)
+			gpufreq_commit(TARGET_DEFAULT, oppidx);
+	}
 
 #if IS_ENABLED(CONFIG_REGULATOR)
 	/* Regulators and clocks work in pairs: every clock has a regulator,
