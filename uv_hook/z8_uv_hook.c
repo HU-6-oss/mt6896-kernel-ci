@@ -48,8 +48,6 @@ module_param(little_bands, charp, 0644);
 module_param(middle_bands, charp, 0644);
 module_param(big_bands, charp, 0644);
 
-static int enable = 1;
-module_param(enable, int, 0644);
 static int hook_calls;
 module_param(hook_calls, int, 0444);
 static int ipi_sends;
@@ -138,6 +136,23 @@ static struct task_struct *uv_task;
 static atomic_t uv_desired[3];
 static atomic_t uv_sent[3];
 
+static int enable = 1;
+static int uv_set_enable(const char *val, const struct kernel_param *kp)
+{
+	int ret = kstrtoint(val, 0, &enable);
+
+	if (ret)
+		return ret;
+	if (uv_task)
+		wake_up_process(uv_task);
+	return 0;
+}
+static const struct kernel_param_ops uv_enable_ops = {
+	.set = uv_set_enable,
+	.get = param_get_int,
+};
+module_param_cb(enable, &uv_enable_ops, &enable, 0644);
+
 static int uv_send_ipi(int dom, int off)
 {
 	struct mtk_ipi_device *idev;
@@ -170,44 +185,61 @@ static int uv_thread(void *unused)
 	int cool[3] = {0, 0, 0};
 
 	while (!kthread_should_stop()) {
+		int en = enable;
+
 		for (dom = 0; dom < 3; dom++) {
-			int off = atomic_read(&uv_desired[dom]);
+			int want = en ? atomic_read(&uv_desired[dom]) : 0;
 			int last = atomic_read(&uv_sent[dom]);
 
-			if (off == last) {
+			if (want == last) {
 				stable[dom] = 0;
-				cand[dom] = off;
+				cand[dom] = want;
 				continue;
 			}
-			if (off == cand[dom]) {
+			if (!en) {
+				/* screen off: drive offsets back to stock immediately */
+				if (cool[dom] > 0) {
+					cool[dom]--;
+					continue;
+				}
+				if (uv_send_ipi(dom, 0) == 0) {
+					atomic_set(&uv_sent[dom], 0);
+					ipi_sends++;
+					stable[dom] = 0;
+					cand[dom] = 0;
+					pr_info("z8_uv_hook: dom=%d off=0 (screen-off)\n", dom);
+				} else {
+					ipi_errors++;
+					cool[dom] = 2;
+				}
+				continue;
+			}
+			if (want == cand[dom]) {
 				if (stable[dom] < 1000)
 					stable[dom]++;
 			} else {
-				cand[dom] = off;
+				cand[dom] = want;
 				stable[dom] = 1;
 			}
 			if (cool[dom] > 0) {
 				cool[dom]--;
 				continue;
 			}
-			/*
-			 * Debounce: require the same band for 10 ticks (~20ms) so
-			 * frequency hovering at a boundary cannot spam EEM IPIs.
-			 */
+			/* Debounce: same band must hold 10 ticks (~20ms) */
 			if (stable[dom] < 10)
 				continue;
-			if (uv_send_ipi(dom, off) == 0) {
-				atomic_set(&uv_sent[dom], off);
+			if (uv_send_ipi(dom, want) == 0) {
+				atomic_set(&uv_sent[dom], want);
 				ipi_sends++;
 				stable[dom] = 0;
-				pr_info("z8_uv_hook: dom=%d off=%d\n", dom, off);
+				pr_info("z8_uv_hook: dom=%d off=%d\n", dom, want);
 			} else {
-				/* Backoff ~30ms on failed/timeout IPI before retrying */
 				ipi_errors++;
 				cool[dom] = 15;
 			}
 		}
-		msleep(2);
+		/* screen off: 500ms poll (2 wakeups/s); awake: 2ms */
+		msleep(en ? 2 : 500);
 	}
 	return 0;
 }
@@ -218,7 +250,7 @@ static int uv_pre_handler(struct kprobe *p, struct pt_regs *regs)
 	unsigned int target;
 	int cpu, dom, off;
 
-	if (!enable || !regs)
+	if (!regs)
 		return 0;
 	hook_calls++;
 	policy = (struct cpufreq_policy *)regs->regs[0];
@@ -313,4 +345,4 @@ module_exit(uv_exit);
 
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Z8 Live UV kernel-side cpufreq band -> EEM offset hook");
-MODULE_AUTHOR("z8-live-uv");
+MODULE_AUTHOR("清茶萝卜");
