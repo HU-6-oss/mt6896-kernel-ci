@@ -215,13 +215,18 @@ static int uv_pre_handler(struct kprobe *p, struct pt_regs *regs)
 	return 0;
 }
 
-static struct kprobe uv_kp0;
-static struct kprobe uv_kp1;
-static struct kprobe *uv_kp_active;
+static const char * const uv_probe_syms[] = {
+	"__cpufreq_driver_target",
+	"cpufreq_driver_fast_switch",
+	"cpufreq_driver_target",
+};
+#define UV_NPROBES ((int)(sizeof(uv_probe_syms) / sizeof(uv_probe_syms[0])))
+static struct kprobe uv_kps[UV_NPROBES];
+static int uv_nkp;
 
 static int __init uv_init(void)
 {
-	int i, ret;
+	int i, ret, ok = 0;
 
 	for (i = 0; i < 3; i++) {
 		atomic_set(&uv_desired[i], 0x7fffffff);
@@ -232,26 +237,26 @@ static int __init uv_init(void)
 		return -ENOMEM;
 	INIT_WORK(&uv_work, uv_work_fn);
 
-	memset(&uv_kp0, 0, sizeof(uv_kp0));
-	uv_kp0.symbol_name = "__cpufreq_driver_target";
-	uv_kp0.pre_handler = uv_pre_handler;
-	ret = register_kprobe(&uv_kp0);
-	if (ret == 0) {
-		uv_kp_active = &uv_kp0;
-	} else {
-		memset(&uv_kp1, 0, sizeof(uv_kp1));
-		uv_kp1.symbol_name = "cpufreq_driver_target";
-		uv_kp1.pre_handler = uv_pre_handler;
-		ret = register_kprobe(&uv_kp1);
-		if (ret != 0) {
-			pr_info("z8_uv_hook: register_kprobe failed (%d)\n", ret);
-			destroy_workqueue(uv_wq);
-			uv_wq = NULL;
-			return -ENOENT;
+	for (i = 0; i < UV_NPROBES; i++) {
+		memset(&uv_kps[i], 0, sizeof(uv_kps[i]));
+		uv_kps[i].symbol_name = uv_probe_syms[i];
+		uv_kps[i].pre_handler = uv_pre_handler;
+		ret = register_kprobe(&uv_kps[i]);
+		if (ret == 0) {
+			ok++;
+			pr_info("z8_uv_hook: probe %s ok\n", uv_probe_syms[i]);
+		} else {
+			pr_info("z8_uv_hook: probe %s failed %d\n", uv_probe_syms[i], ret);
 		}
-		uv_kp_active = &uv_kp1;
 	}
-	pr_info("z8_uv_hook: ready probe=%s\n", uv_kp_active->symbol_name);
+	if (!ok) {
+		pr_info("z8_uv_hook: no probe registered, giving up\n");
+		destroy_workqueue(uv_wq);
+		uv_wq = NULL;
+		return -ENOENT;
+	}
+	uv_nkp = ok;
+	pr_info("z8_uv_hook: ready probes=%d\n", ok);
 	return 0;
 }
 
@@ -259,8 +264,9 @@ static void __exit uv_exit(void)
 {
 	int i;
 
-	if (uv_kp_active)
-		unregister_kprobe(uv_kp_active);
+	for (i = 0; i < uv_nkp; i++)
+		if (uv_kps[i].pre_handler)
+			unregister_kprobe(&uv_kps[i]);
 	if (uv_wq) {
 		flush_workqueue(uv_wq);
 		destroy_workqueue(uv_wq);
