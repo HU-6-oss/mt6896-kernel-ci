@@ -1,0 +1,133 @@
+name: z8-uv-hook
+
+# Build z8_uv_hook.ko (kprobe __cpufreq_driver_target -> EEM IPI cmd11 band switcher)
+# against Z8 5.10.246 kheaders + CRC baseline, xaga 7.3 tree as build skeleton.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, z8-uv-hook]
+    paths:
+      - "uv_hook/**"
+      - ".github/workflows/z8-uv-hook.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      TARGET_VERMAGIC: "5.10.246-android12-9-gcfd3430d0090-dirty SMP preempt mod_unload modversions vivo aarch64"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost \
+                      "$AGENT_TOOLSDIRECTORY" /usr/share/swift /usr/lib/jvm || true
+          sudo apt-get clean
+          df -h /
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison flex libssl-dev libelf-dev cpio \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu lz4 zstd kmod rsync \
+            libdw-dev dwarves clang-18 lld-18 llvm-18 patch
+
+      - name: 取 xaga 7.3 树
+        run: |
+          set -e
+          git clone -q --depth 1 -b android18-7.3 \
+            https://github.com/xaga-android18-7-3-devs/android_kernel_xiaomi_mt6895-android18-7.3 src
+          head -3 src/Makefile
+
+      - name: 合并 vendor 配置 + modules_prepare
+        run: |
+          set -e
+          cd src
+          ./scripts/kconfig/merge_config.sh -m -r \
+            arch/arm64/configs/gki_defconfig \
+            arch/arm64/configs/vendor/xiaomi_mt6895.config \
+            arch/arm64/configs/vendor/xaga.config
+          cd ..
+          export CLANG_BIN=/usr/lib/llvm-18/bin
+          COMMON="ARCH=arm64 CC=$CLANG_BIN/clang LD=$CLANG_BIN/ld.lld AR=$CLANG_BIN/llvm-ar \
+          NM=$CLANG_BIN/llvm-nm OBJCOPY=$CLANG_BIN/llvm-objcopy OBJDUMP=$CLANG_BIN/llvm-objdump \
+          STRIP=$CLANG_BIN/llvm-strip READELF=$CLANG_BIN/llvm-readelf \
+          CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LLVM_IAS=1 \
+          HOSTCC=$CLANG_BIN/clang HOSTCXX=$CLANG_BIN/clang++"
+          echo "COMMON=$COMMON" >> "$GITHUB_ENV"
+          ./src/scripts/config --file src/.config \
+            -d DEBUG_INFO_BTF -d DEBUG_INFO_BTF_MODULES -d WERROR -e MODPOST_WARN \
+            -e SECTION_MISMATCH_WARN_ONLY -d LOCALVERSION_AUTO
+          make -C src $COMMON olddefconfig
+          make -C src -j"$(nproc)" $COMMON modules_prepare > prepare.log 2>&1 || {
+              echo "=== modules_prepare 失败 ==="
+              grep -niE "error:|Error [0-9]" prepare.log | head -20
+              tail -20 prepare.log
+              exit 1
+            }
+          ls -l src/include/config/auto.conf src/include/generated/autoconf.h
+
+      - name: 覆盖 Z8 5.10.246 精确头文件（kheaders）
+        run: |
+          set -e
+          mkdir -p z8kh
+          tar -xJf data/z8-kheaders.tar.xz -C z8kh 2>/dev/null || true
+          test -f z8kh/include/generated/utsrelease.h
+          grep UTS_RELEASE z8kh/include/generated/utsrelease.h
+          cp -a z8kh/include/. src/include/
+          cp -a z8kh/arch/arm64/include/. src/arch/arm64/include/
+          cp -a data/z8-stubs/. src/
+          sed -i '/^#define CONFIG_MTK_PERF_TRACKER /d' src/include/generated/autoconf.h
+          touch src/include/config/auto.conf src/include/generated/autoconf.h
+          echo "utsrelease: $(grep UTS_RELEASE src/include/generated/utsrelease.h)"
+
+      - name: 生成 Z8 版 Module.symvers
+        run: |
+          set -e
+          python3 tools/make_z8_symvers.py data/z8-crc-baseline.json src/Module.symvers
+          head -3 src/Module.symvers
+
+      - name: 编译 z8_uv_hook.ko
+        run: |
+          set -e
+          CLANG_INC=$(/usr/lib/llvm-18/bin/clang -print-file-name=include)
+          KCFLAGS="-isystem $CLANG_INC -UCONFIG_MTK_PERF_TRACKER \
+          -Wno-error=implicit-function-declaration -Wno-error=macro-redefined \
+          -Wno-error=incompatible-function-pointer-types -Wno-error=incompatible-pointer-types \
+          -Wno-error=int-conversion -Wno-error=declaration-after-statement \
+          -Wno-error=format -Wno-error=format-extra-args -Wno-error=format-security \
+          -Wno-error=unused-variable -Wno-error=unused-function -Wno-error=missing-prototypes"
+          make -C src -j"$(nproc)" $COMMON KCFLAGS="$KCFLAGS" \
+            CONFIG_MODPOST_WARN=1 CONFIG_SECTION_MISMATCH_WARN_ONLY=1 KBUILD_MODPOST_WARN=1 \
+            CONFIG_CFI= M="$GITHUB_WORKSPACE/uv_hook" modules > build.log 2>&1 || {
+              echo "=== build 失败 ==="
+              grep -niE "error:|Error [0-9]|undefined|FAILED" build.log | head -40
+              tail -40 build.log
+              exit 1
+            }
+          tail -15 build.log
+          ls -l uv_hook/z8_uv_hook.ko
+
+      - name: 收集 / strip / 重定向到 Z8
+        run: |
+          set -e
+          mkdir -p out_ko
+          cp uv_hook/z8_uv_hook.ko out_ko/z8_uv_hook.ko
+          /usr/lib/llvm-18/bin/llvm-strip --strip-debug out_ko/z8_uv_hook.ko
+          python3 tools/retarget_z8_ko.py --crc data/z8-crc-baseline.json \
+            --vermagic "$TARGET_VERMAGIC" --report out_ko/z8_uv_hook.ko > retarget.log 2>&1
+          python3 tools/retarget_z8_ko.py --crc data/z8-crc-baseline.json \
+            --vermagic "$TARGET_VERMAGIC" --verify out_ko/z8_uv_hook.ko >> retarget.log 2>&1
+          cat retarget.log | tail -40
+          strings out_ko/z8_uv_hook.ko | grep -m1 '^vermagic='
+          ls -l out_ko/z8_uv_hook.ko
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: z8-uv-hook-ko
+          path: out_ko/z8_uv_hook.ko
