@@ -23,6 +23,21 @@
 #include <linux/ptrace.h>
 #include <linux/soc/mediatek/mtk_tinysys_ipi.h>
 
+#include <linux/mm.h>
+
+/*
+ * Legacy CFI on this kernel calls the module's __cfi_check from __cfi_slowpath.
+ * Without this symbol any indirect call into the module (do_init_module,
+ * kprobe handler, workqueue func) panics with "CFI failure".  Same empty,
+ * page-aligned stub used by the r54 modules in this repo.
+ */
+#ifdef CONFIG_CFI_CLANG
+void __cfi_check(uint64_t id, void *ptr, void *diag) __attribute__((aligned(PAGE_SIZE)));
+void __cfi_check(uint64_t id, void *ptr, void *diag)
+{
+}
+#endif
+
 extern struct mtk_ipi_device *get_mcupm_ipidev(void);
 
 static char *little_bands = "1200000:-3,1700000:-5,9999999:-6";
