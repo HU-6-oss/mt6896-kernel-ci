@@ -147,9 +147,13 @@ static int uv_set_enable(const char *val, const struct kernel_param *kp)
 		wake_up_process(uv_task);
 	return 0;
 }
+static int uv_get_enable(char *buf, const struct kernel_param *kp)
+{
+	return scnprintf(buf, PAGE_SIZE, "%d\n", enable);
+}
 static const struct kernel_param_ops uv_enable_ops = {
 	.set = uv_set_enable,
-	.get = param_get_int,
+	.get = uv_get_enable,
 };
 module_param_cb(enable, &uv_enable_ops, &enable, 0644);
 
