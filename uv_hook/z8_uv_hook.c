@@ -165,20 +165,46 @@ static int uv_send_ipi(int dom, int off)
 static int uv_thread(void *unused)
 {
 	int dom;
+	int cand[3] = {0x7fffffff, 0x7fffffff, 0x7fffffff};
+	int stable[3] = {0, 0, 0};
+	int cool[3] = {0, 0, 0};
 
 	while (!kthread_should_stop()) {
 		for (dom = 0; dom < 3; dom++) {
 			int off = atomic_read(&uv_desired[dom]);
 			int last = atomic_read(&uv_sent[dom]);
 
-			if (off == last)
+			if (off == last) {
+				stable[dom] = 0;
+				cand[dom] = off;
+				continue;
+			}
+			if (off == cand[dom]) {
+				if (stable[dom] < 1000)
+					stable[dom]++;
+			} else {
+				cand[dom] = off;
+				stable[dom] = 1;
+			}
+			if (cool[dom] > 0) {
+				cool[dom]--;
+				continue;
+			}
+			/*
+			 * Debounce: require the same band for 10 ticks (~20ms) so
+			 * frequency hovering at a boundary cannot spam EEM IPIs.
+			 */
+			if (stable[dom] < 10)
 				continue;
 			if (uv_send_ipi(dom, off) == 0) {
 				atomic_set(&uv_sent[dom], off);
 				ipi_sends++;
+				stable[dom] = 0;
 				pr_info("z8_uv_hook: dom=%d off=%d\n", dom, off);
 			} else {
+				/* Backoff ~30ms on failed/timeout IPI before retrying */
 				ipi_errors++;
+				cool[dom] = 15;
 			}
 		}
 		msleep(2);
