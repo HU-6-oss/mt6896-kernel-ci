@@ -16,7 +16,8 @@
 #include <linux/kernel.h>
 #include <linux/kprobes.h>
 #include <linux/cpufreq.h>
-#include <linux/workqueue.h>
+#include <linux/kthread.h>
+#include <linux/delay.h>
 #include <linux/atomic.h>
 #include <linux/err.h>
 #include <linux/string.h>
@@ -133,11 +134,9 @@ static const char *bands_for_dom(int dom)
 	return big_bands;
 }
 
-static struct workqueue_struct *uv_wq;
-static struct work_struct uv_work;
+static struct task_struct *uv_task;
 static atomic_t uv_desired[3];
 static atomic_t uv_sent[3];
-static atomic_t uv_pending = ATOMIC_INIT(0);
 
 static int uv_send_ipi(int dom, int off)
 {
@@ -156,32 +155,35 @@ static int uv_send_ipi(int dom, int off)
 	return ret;
 }
 
-static void uv_work_fn(struct work_struct *w)
+/*
+ * Deliberately NOT a workqueue: fast_switch probes run in scheduler context
+ * (rq lock held, IRQs off); queue_work_on -> wake_up_process would recurse on
+ * the same rq lock and hang the CPU.  The kprobe handler only stores the
+ * desired offset; this kthread polls every 2ms and sends the EEM IPI from
+ * sleepable context.  Caller latency: <= 2ms + ~1.5ms IPI.
+ */
+static int uv_thread(void *unused)
 {
 	int dom;
 
-	atomic_set(&uv_pending, 0);
-	for (dom = 0; dom < 3; dom++) {
-		int off = atomic_read(&uv_desired[dom]);
-		int last = atomic_read(&uv_sent[dom]);
+	while (!kthread_should_stop()) {
+		for (dom = 0; dom < 3; dom++) {
+			int off = atomic_read(&uv_desired[dom]);
+			int last = atomic_read(&uv_sent[dom]);
 
-		if (off == last)
-			continue;
-		if (uv_send_ipi(dom, off) == 0) {
-			atomic_set(&uv_sent[dom], off);
-			ipi_sends++;
-			pr_info("z8_uv_hook: dom=%d off=%d\n", dom, off);
-		} else {
-			ipi_errors++;
+			if (off == last)
+				continue;
+			if (uv_send_ipi(dom, off) == 0) {
+				atomic_set(&uv_sent[dom], off);
+				ipi_sends++;
+				pr_info("z8_uv_hook: dom=%d off=%d\n", dom, off);
+			} else {
+				ipi_errors++;
+			}
 		}
+		msleep(2);
 	}
-	for (dom = 0; dom < 3; dom++) {
-		if (atomic_read(&uv_desired[dom]) != atomic_read(&uv_sent[dom])) {
-			if (atomic_cmpxchg(&uv_pending, 0, 1) == 0)
-				queue_work_on(WORK_CPU_UNBOUND, uv_wq, &uv_work);
-			break;
-		}
-	}
+	return 0;
 }
 
 static int uv_pre_handler(struct kprobe *p, struct pt_regs *regs)
@@ -210,8 +212,6 @@ static int uv_pre_handler(struct kprobe *p, struct pt_regs *regs)
 	if (atomic_read(&uv_desired[dom]) == off)
 		return 0;
 	atomic_set(&uv_desired[dom], off);
-	if (atomic_cmpxchg(&uv_pending, 0, 1) == 0)
-		queue_work_on(WORK_CPU_UNBOUND, uv_wq, &uv_work);
 	return 0;
 }
 
@@ -232,10 +232,13 @@ static int __init uv_init(void)
 		atomic_set(&uv_desired[i], 0x7fffffff);
 		atomic_set(&uv_sent[i], 0x7fffffff);
 	}
-	uv_wq = alloc_workqueue("z8_uv_hook", WQ_HIGHPRI | WQ_MEM_RECLAIM, 0);
-	if (!uv_wq)
-		return -ENOMEM;
-	INIT_WORK(&uv_work, uv_work_fn);
+	uv_task = kthread_create(uv_thread, NULL, "z8_uv_hook");
+	if (IS_ERR(uv_task)) {
+		ret = PTR_ERR(uv_task);
+		uv_task = NULL;
+		return ret;
+	}
+	wake_up_process(uv_task);
 
 	for (i = 0; i < UV_NPROBES; i++) {
 		memset(&uv_kps[i], 0, sizeof(uv_kps[i]));
@@ -251,8 +254,10 @@ static int __init uv_init(void)
 	}
 	if (!ok) {
 		pr_info("z8_uv_hook: no probe registered, giving up\n");
-		destroy_workqueue(uv_wq);
-		uv_wq = NULL;
+		if (uv_task) {
+			kthread_stop(uv_task);
+			uv_task = NULL;
+		}
 		return -ENOENT;
 	}
 	uv_nkp = ok;
@@ -267,10 +272,9 @@ static void __exit uv_exit(void)
 	for (i = 0; i < uv_nkp; i++)
 		if (uv_kps[i].pre_handler)
 			unregister_kprobe(&uv_kps[i]);
-	if (uv_wq) {
-		flush_workqueue(uv_wq);
-		destroy_workqueue(uv_wq);
-		uv_wq = NULL;
+	if (uv_task) {
+		kthread_stop(uv_task);
+		uv_task = NULL;
 	}
 	/* best-effort: clear offsets so nothing lingers after unload */
 	for (i = 0; i < 3; i++)
